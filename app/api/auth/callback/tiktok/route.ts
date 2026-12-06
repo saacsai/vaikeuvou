@@ -10,8 +10,9 @@ export async function GET(req: NextRequest) {
   const store = await cookies()
   const expectedState = store.get('vkv_oauth_state')?.value
   const next = store.get('vkv_oauth_next')?.value || '/meus-convites'
+  const codeVerifier = store.get('vkv_oauth_verifier')?.value
 
-  if (!code || !state || state !== expectedState) {
+  if (!code || !state || state !== expectedState || !codeVerifier) {
     return NextResponse.redirect(`${base}/login?erro=oauth`)
   }
 
@@ -27,6 +28,7 @@ export async function GET(req: NextRequest) {
       code,
       redirect_uri:  redirectUri,
       grant_type:    'authorization_code',
+      code_verifier: codeVerifier,
     }),
   })
   if (!tokenRes.ok) {
@@ -69,5 +71,6 @@ export async function GET(req: NextRequest) {
   res.cookies.set(cookie.name, cookie.value, cookie.options)
   res.cookies.delete('vkv_oauth_state')
   res.cookies.delete('vkv_oauth_next')
+  res.cookies.delete('vkv_oauth_verifier')
   return res
 }
