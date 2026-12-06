@@ -54,6 +54,53 @@ export function normalizePhone(raw: string): string {
   return '55' + digits
 }
 
+type ProviderColumn = 'google_id' | 'facebook_id' | 'tiktok_id'
+
+// Acha (por id do provedor, depois por email) ou cria o usuário a partir dos
+// dados devolvidos por um login OAuth (Google/Facebook/TikTok) — usado pelos
+// 3 callbacks, pra não duplicar essa lógica em cada um.
+export async function acharOuCriarUsuarioOAuth(params: {
+  coluna: ProviderColumn
+  providerId: string
+  email?: string | null
+  name?: string | null
+  avatarUrl?: string | null
+}): Promise<string> {
+  const { coluna, providerId, email, name, avatarUrl } = params
+  const sb = getSupabaseAdmin()
+
+  const { data: byProvider } = await sb.from('users').select('id').eq(coluna, providerId).maybeSingle()
+  if (byProvider) return byProvider.id
+
+  if (email) {
+    const { data: byEmail } = await sb.from('users').select('id').eq('email', email).maybeSingle()
+    if (byEmail) {
+      await sb.from('users').update({ [coluna]: providerId }).eq('id', byEmail.id)
+      return byEmail.id
+    }
+  }
+
+  const { data: newUser, error } = await sb
+    .from('users')
+    .insert({ [coluna]: providerId, email: email ?? null, name: name ?? null, avatar_url: avatarUrl ?? null })
+    .select('id')
+    .single()
+  if (error || !newUser) throw new Error(`Erro ao criar usuário via OAuth (${coluna}): ${error?.message}`)
+
+  return newUser.id
+}
+
+// Preenche nome/foto só se a pessoa ainda não tiver preenchido nada manual
+// no perfil — não sobrescreve o que ela já tem.
+export async function atualizarPerfilSeVazio(userId: string, name?: string | null, avatarUrl?: string | null) {
+  const sb = getSupabaseAdmin()
+  const { data: atual } = await sb.from('users').select('name, avatar_url').eq('id', userId).single()
+  const patch: Record<string, string> = {}
+  if (!atual?.name && name) patch.name = name
+  if (!atual?.avatar_url && avatarUrl) patch.avatar_url = avatarUrl
+  if (Object.keys(patch).length > 0) await sb.from('users').update(patch).eq('id', userId)
+}
+
 // Cria a sessão e devolve o cookie já pronto pra anexar numa resposta —
 // usado tanto pelo login OTP quanto pelos callbacks de OAuth (Google/
 // Facebook/TikTok), pra não duplicar a lógica de sessão em cada um.
