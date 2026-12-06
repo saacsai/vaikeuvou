@@ -53,3 +53,28 @@ export function normalizePhone(raw: string): string {
   if (digits.startsWith('55') && digits.length >= 12) return digits
   return '55' + digits
 }
+
+// Cria a sessão e devolve o cookie já pronto pra anexar numa resposta —
+// usado tanto pelo login OTP quanto pelos callbacks de OAuth (Google/
+// Facebook/TikTok), pra não duplicar a lógica de sessão em cada um.
+export async function criarSessionCookie(userId: string) {
+  const sb = getSupabaseAdmin()
+  const expiresAt = new Date(Date.now() + SLIDING_MS).toISOString()
+  const { data: session } = await sb
+    .from('sessions')
+    .insert({ user_id: userId, expires_at: expiresAt })
+    .select('token')
+    .single()
+
+  return {
+    name: SESSION_COOKIE,
+    value: session!.token,
+    options: {
+      httpOnly: true,
+      secure:   process.env.NODE_ENV === 'production',
+      sameSite: 'lax' as const,
+      maxAge:   SLIDING_MS / 1000,
+      path:     '/',
+    },
+  }
+}
