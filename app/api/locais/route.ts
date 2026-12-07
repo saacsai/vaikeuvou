@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
   const session = await getSession()
   if (!session) return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 })
 
-  const { token, nome, cidade, categoria, descricao, endereco, contato, horario, link } = await req.json()
+  const { token, nome, cidade, categoria, descricao, endereco, contato, horario, link, foto_url } = await req.json()
 
   if (!token) return NextResponse.json({ error: 'Convite inválido.' }, { status: 400 })
   if (!nome?.trim() || !cidade?.trim()) {
@@ -49,6 +49,7 @@ export async function POST(req: NextRequest) {
       contato: contato || null,
       horario: horario || null,
       link: link || null,
+      foto_url: foto_url || null,
       dono_user_id: session.user_id,
       // Responsável direto = quem mandou o convite (vendedor ou curador).
       curador_user_id: convite.criado_por_user_id,

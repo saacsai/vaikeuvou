@@ -20,6 +20,7 @@ export default function ConviteClient({ token, usado, nomeSugerido, cidadeSugeri
   const [contato,   setContato]   = useState('')
   const [horario,   setHorario]   = useState('')
   const [link,      setLink]      = useState('')
+  const [fotoUrl,   setFotoUrl]   = useState('')
   const [saving,    setSaving]    = useState(false)
   const [erro,      setErro]      = useState('')
   const [ok,        setOk]        = useState(false)
@@ -32,7 +33,7 @@ export default function ConviteClient({ token, usado, nomeSugerido, cidadeSugeri
     const res = await fetch('/api/locais', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token, nome, cidade, categoria, descricao, endereco, contato, horario, link }),
+      body: JSON.stringify({ token, nome, cidade, categoria, descricao, endereco, contato, horario, link, foto_url: fotoUrl }),
     })
     const json = await res.json().catch(() => null)
 
@@ -86,6 +87,7 @@ export default function ConviteClient({ token, usado, nomeSugerido, cidadeSugeri
         <Campo label="Contato" value={contato} onChange={setContato} placeholder="WhatsApp ou telefone" />
         <Campo label="Horário de funcionamento" value={horario} onChange={setHorario} placeholder="Ter a Dom, 18h-00h" />
         <Campo label="Site ou Instagram" value={link} onChange={setLink} placeholder="instagram.com/..." />
+        <Campo label="Foto (link de uma imagem)" value={fotoUrl} onChange={setFotoUrl} placeholder="https://..." />
 
         <div>
           <label className="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">

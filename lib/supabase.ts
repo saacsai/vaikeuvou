@@ -81,6 +81,7 @@ export type Local = {
   contato: string | null
   horario: string | null
   link: string | null
+  foto_url: string | null
   dono_user_id: string
   curador_user_id: string | null
   parent_local_id: string | null
