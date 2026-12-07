@@ -30,9 +30,10 @@ type Props = {
   userInstagram: string | null
   termsAccepted: boolean
   podeCriarPost?: boolean
+  podeCriarLocal?: boolean
 }
 
-export default function CriarClient({ userName, userAvatar, userBio, userInstagram, termsAccepted, podeCriarPost }: Props) {
+export default function CriarClient({ userName, userAvatar, userBio, userInstagram, termsAccepted, podeCriarPost, podeCriarLocal }: Props) {
   const router = useRouter()
   const [form, setForm] = useState<Form>({
     title: '', event_date: '', event_date_fim: '', event_time: '', duration_minutes: '',
@@ -205,7 +206,7 @@ export default function CriarClient({ userName, userAvatar, userBio, userInstagr
               <Image src="/logo.png" alt="vaikeuvou" width={1230} height={315} className="h-[43px] md:h-[47px] w-auto -mt-[25px]" />
             </a>
             <div className="flex items-center gap-1 md:hidden">
-              <ProfilePopover userName={userName} userAvatar={userAvatar} podeCriarPost={podeCriarPost} />
+              <ProfilePopover userName={userName} userAvatar={userAvatar} podeCriarPost={podeCriarPost} podeCriarLocal={podeCriarLocal} />
             </div>
           </div>
 
@@ -217,7 +218,7 @@ export default function CriarClient({ userName, userAvatar, userBio, userInstagr
           </div>
 
           <div className="hidden md:flex items-center gap-1 flex-shrink-0">
-            <ProfilePopover userName={userName} userAvatar={userAvatar} podeCriarPost={podeCriarPost} />
+            <ProfilePopover userName={userName} userAvatar={userAvatar} podeCriarPost={podeCriarPost} podeCriarLocal={podeCriarLocal} />
           </div>
         </div>
 

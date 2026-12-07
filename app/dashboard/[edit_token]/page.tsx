@@ -1,6 +1,6 @@
 import { getSupabaseAdmin } from '@/lib/supabase'
 import { notFound } from 'next/navigation'
-import { getSession, canAccessPautas } from '@/lib/auth'
+import { getSession, canAccessPautas, canCreateLocal } from '@/lib/auth'
 import DashboardClient from './DashboardClient'
 
 type Props = { params: Promise<{ edit_token: string }>; searchParams: Promise<{ novo?: string }> }
@@ -44,6 +44,7 @@ export default async function DashboardPage({ params, searchParams }: Props) {
       userMpConectado={!!organizador?.mp_access_token}
       comissaoPercentual={organizador?.comissao_percentual ?? 15}
       podeCriarPost={canAccessPautas(session?.users)}
+      podeCriarLocal={canCreateLocal(session?.users)}
     />
   )
 }

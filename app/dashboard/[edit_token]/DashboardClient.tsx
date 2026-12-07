@@ -69,6 +69,7 @@ type Props = {
   userMpConectado: boolean
   comissaoPercentual: number
   podeCriarPost?: boolean
+  podeCriarLocal?: boolean
 }
 
 function parseEventDate(iso: string): { date: string; time: string } {
@@ -128,7 +129,7 @@ function toForm(evento: Event): EventFormFields {
   }
 }
 
-export default function DashboardClient({ evento, rsvps, isNovo, userName, userAvatar, userBio, userInstagram, userMpConectado, comissaoPercentual, podeCriarPost }: Props) {
+export default function DashboardClient({ evento, rsvps, isNovo, userName, userAvatar, userBio, userInstagram, userMpConectado, comissaoPercentual, podeCriarPost, podeCriarLocal }: Props) {
   const router = useRouter()
   const [initial,   setInitial]   = useState<EventFormFields>(() => toForm(evento))
   const [form,      setForm]      = useState<EventFormFields>(() => toForm(evento))
@@ -280,7 +281,7 @@ export default function DashboardClient({ evento, rsvps, isNovo, userName, userA
               <Image src="/logo.png" alt="vaikeuvou" width={1230} height={315} className="h-[43px] md:h-[47px] w-auto -mt-[25px]" />
             </a>
             <div className="flex items-center gap-1 md:hidden">
-              <ProfilePopover userName={userName} userAvatar={userAvatar} podeCriarPost={podeCriarPost} />
+              <ProfilePopover userName={userName} userAvatar={userAvatar} podeCriarPost={podeCriarPost} podeCriarLocal={podeCriarLocal} />
             </div>
           </div>
 
@@ -292,7 +293,7 @@ export default function DashboardClient({ evento, rsvps, isNovo, userName, userA
           </div>
 
           <div className="hidden md:flex items-center gap-1 flex-shrink-0">
-            <ProfilePopover userName={userName} userAvatar={userAvatar} podeCriarPost={podeCriarPost} />
+            <ProfilePopover userName={userName} userAvatar={userAvatar} podeCriarPost={podeCriarPost} podeCriarLocal={podeCriarLocal} />
           </div>
         </div>
 
