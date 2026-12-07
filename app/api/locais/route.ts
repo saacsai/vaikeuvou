@@ -1,12 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseAdmin } from '@/lib/supabase'
 import { generateSlug } from '@/lib/slug'
-import { getSession } from '@/lib/auth'
+import { getSession, canCreateLocal } from '@/lib/auth'
 import { composeLocalBrief } from '@/lib/blogBrief'
 
 export async function POST(req: NextRequest) {
   const session = await getSession()
   if (!session) return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 })
+  // Mesma trava de app/criar-local/page.tsx — nunca confiar só na validação
+  // do cliente (a UI já bloqueia, mas a rota precisa bloquear de novo).
+  if (!canCreateLocal(session.users)) {
+    return NextResponse.json({ error: 'Cadastro de Local disponível só por indicação.' }, { status: 403 })
+  }
 
   const { nome, cidade, categoria, descricao, endereco, contato, horario, link } = await req.json()
 
