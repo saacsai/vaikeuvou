@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
 
   const { data: pendente } = await sb
     .from('rsvp_pendentes')
-    .select('event_id, user_name, user_phone, parent_rsvp_id')
+    .select('event_id, user_name, user_phone, parent_rsvp_id, user_id')
     .eq('id', externalReference)
     .single()
 
@@ -84,6 +84,7 @@ export async function POST(req: NextRequest) {
     p_pago: true,
     p_valor_pago: totalPaidAmount ? Number(totalPaidAmount) : null,
     p_mp_payment_id: dataId,
+    p_user_id: pendente.user_id,
   })
 
   if (error && error.code !== '23505' && !error.message?.includes('evento_lotado')) {

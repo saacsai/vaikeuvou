@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getOrderClient } from '@/lib/mercadopago'
 import { getSupabaseAdmin } from '@/lib/supabase'
-import { normalizePhone } from '@/lib/auth'
+import { normalizePhone, getSession } from '@/lib/auth'
 
 // Evento pago: confirmar presença (BORA) exige pagamento antes de confirmar de
 // verdade. O RSVP só é criado no webhook (order processada) — aqui só
@@ -10,6 +10,7 @@ import { normalizePhone } from '@/lib/auth'
 // access_token do PRÓPRIO organizador — é isso que faz o split (marketplace_fee)
 // cair direto na conta dele, menos a comissão vaikeuvou.
 export async function POST(req: NextRequest) {
+  const session = await getSession()
   const { event_id, user_name, user_phone, parent_rsvp_id } = await req.json()
 
   if (!event_id || !user_name || !user_phone) {
@@ -67,12 +68,10 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  const { data: jaConfirmou } = await sb
-    .from('rsvps')
-    .select('id')
-    .eq('event_id', event_id)
-    .eq('user_phone', phone)
-    .single()
+  const jaConfirmouQuery = sb.from('rsvps').select('id').eq('event_id', event_id)
+  const { data: jaConfirmou } = session
+    ? await jaConfirmouQuery.eq('user_id', session.user_id).maybeSingle()
+    : await jaConfirmouQuery.eq('user_phone', phone).maybeSingle()
 
   if (jaConfirmou) {
     return NextResponse.json({ ok: true, rsvp_id: jaConfirmou.id, ja_confirmado: true })
@@ -89,6 +88,7 @@ export async function POST(req: NextRequest) {
       user_name: user_name.trim(),
       user_phone: phone,
       parent_rsvp_id: parent_rsvp_id || null,
+      user_id: session?.user_id ?? null,
     })
     .select('id')
     .single()

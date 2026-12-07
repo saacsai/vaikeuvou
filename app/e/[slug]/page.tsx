@@ -67,15 +67,16 @@ export default async function EventoPage({ params, searchParams }: Props) {
 
   // Quem já confirmou e volta no mesmo link não devia ver o botão BORA de
   // novo (achado real: Sandro confirmou, voltou depois, viu BORA de novo e
-  // achou que precisava confirmar outra vez) — detecta de cara pelo telefone
-  // da sessão, sem precisar clicar em nada pra "descobrir" que já confirmou.
+  // achou que precisava confirmar outra vez) — detecta de cara pelo user_id
+  // da sessão (telefone não é garantido pra quem logou só por OAuth), sem
+  // precisar clicar em nada pra "descobrir" que já confirmou.
   let meuRsvpExistente: string | null = null
   if (session) {
     const { data: rsvpExistente } = await sb
       .from('rsvps')
       .select('id')
       .eq('event_id', evento.id)
-      .eq('user_phone', session.users.phone)
+      .eq('user_id', session.user_id)
       .maybeSingle()
     meuRsvpExistente = rsvpExistente?.id ?? null
   }
@@ -98,7 +99,7 @@ export default async function EventoPage({ params, searchParams }: Props) {
   if (ref) {
     const { data: rsvpRef } = await sb
       .from('rsvps')
-      .select('user_name, foto_url, mensagem, user_phone')
+      .select('user_name, foto_url, mensagem, user_phone, user_id')
       .eq('id', ref)
       .eq('event_id', evento.id)
       .single()
@@ -108,17 +109,20 @@ export default async function EventoPage({ params, searchParams }: Props) {
     // upload específico do convite (achado real: Sandro trocou a mensagem,
     // pulou a foto, ficou com iniciais mesmo já tendo foto cadastrada) —
     // sem foto_url próprio, cai no avatar do perfil em vez de iniciais.
-    if (convidador && !convidador.foto_url && convidador.user_phone) {
-      const { data: user } = await sbAdmin
-        .from('users')
-        .select('avatar_url')
-        .eq('phone', convidador.user_phone)
-        .single()
+    // Prefere user_id (telefone não é garantido pra quem convidou logado só
+    // por OAuth).
+    if (convidador && !convidador.foto_url && (convidador.user_id || convidador.user_phone)) {
+      const { data: user } = convidador.user_id
+        ? await sbAdmin.from('users').select('avatar_url').eq('id', convidador.user_id).single()
+        : await sbAdmin.from('users').select('avatar_url').eq('phone', convidador.user_phone).single()
       if (user?.avatar_url) convidador.foto_url = user.avatar_url
     }
-    // user_phone só serviu pro lookup acima — nunca deve ir pro client
-    // component (a página é pública, isso vazaria o telefone de quem convidou).
-    if (convidador) delete (convidador as { user_phone?: string }).user_phone
+    // user_phone/user_id só serviram pro lookup acima — nunca devem ir pro
+    // client component (a página é pública, isso vazaria dados de quem convidou).
+    if (convidador) {
+      delete (convidador as { user_phone?: string }).user_phone
+      delete (convidador as { user_id?: string }).user_id
+    }
   }
 
   return (

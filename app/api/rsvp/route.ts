@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseAdmin } from '@/lib/supabase'
-import { normalizePhone } from '@/lib/auth'
+import { normalizePhone, getSession } from '@/lib/auth'
 import { enviarWhatsapp } from '@/lib/evolution'
 import { fmtDataConfirmacao, linksCalendarioTxt } from '@/lib/calendar'
 
 export async function POST(req: NextRequest) {
+  const session = await getSession()
   const { event_id, user_name, user_phone, parent_rsvp_id, vai_levar_produto } = await req.json()
 
   if (!event_id || !user_name || !user_phone) {
@@ -40,13 +41,13 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // Anti-abuso básico: mesmo telefone só confirma uma vez por evento
-  const { data: jaConfirmou } = await sb
-    .from('rsvps')
-    .select('id')
-    .eq('event_id', event_id)
-    .eq('user_phone', phone)
-    .single()
+  // Anti-abuso básico: mesmo usuário só confirma uma vez por evento — chave
+  // de identidade é o user_id da sessão quando logado (OAuth não garante
+  // telefone), telefone só serve de dedup pra quem confirma sem estar logado.
+  const jaConfirmouQuery = sb.from('rsvps').select('id').eq('event_id', event_id)
+  const { data: jaConfirmou } = session
+    ? await jaConfirmouQuery.eq('user_id', session.user_id).maybeSingle()
+    : await jaConfirmouQuery.eq('user_phone', phone).maybeSingle()
 
   if (jaConfirmou) {
     return NextResponse.json({ ok: true, rsvp_id: jaConfirmou.id, ja_confirmado: true })
@@ -62,6 +63,7 @@ export async function POST(req: NextRequest) {
       p_user_phone: phone,
       p_parent_rsvp_id: parent_rsvp_id || null,
       p_vai_levar_produto: !!vai_levar_produto,
+      p_user_id: session?.user_id ?? null,
     })
     .select('id, depth_level')
     .single()

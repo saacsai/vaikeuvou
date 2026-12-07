@@ -36,13 +36,14 @@ export default async function MeusEventosPage({ searchParams }: Props) {
   const sb = getSupabaseAdmin()
 
   // IDs dos eventos em que a pessoa confirmou presença (RSVP) — casando pelo
-  // telefone da sessão, igual ao resto do app faz pra identidade. Exclui os
-  // que ela mesma organiza (já aparecem na seção de cima, não precisa
-  // duplicar). Volume por pessoa é pequeno, não precisa paginar essa busca.
+  // user_id da sessão (telefone não é mais garantido, login pode ser só
+  // OAuth). Exclui os que ela mesma organiza (já aparecem na seção de cima,
+  // não precisa duplicar). Volume por pessoa é pequeno, não precisa paginar
+  // essa busca.
   const { data: minhasRsvps } = await sb
     .from('rsvps')
     .select('event_id')
-    .eq('user_phone', session.users.phone)
+    .eq('user_id', session.user_id)
   const idsConfirmados = Array.from(new Set((minhasRsvps ?? []).map(r => r.event_id)))
 
   const [futurosRes, passadosRes, confirmFuturosRes, confirmPassadosRes] = await Promise.all([
