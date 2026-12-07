@@ -4,7 +4,16 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: '/meus-eventos', destination: '/meus-convites', permanent: true },
-      { source: '/', destination: '/criar', permanent: true },
+      // Só pro app de sempre — roda em next.config antes do middleware.ts,
+      // então sem essa restrição de host ele intercepta "/" em qualquer
+      // subdomínio de cidade (ex: bertioga.vaikeuvou.app) antes da
+      // reescrita por host ter chance de agir.
+      {
+        source: '/',
+        has: [{ type: 'host', value: 'live.vaikeuvou.app' }],
+        destination: '/criar',
+        permanent: true,
+      },
     ]
   },
   images: {
