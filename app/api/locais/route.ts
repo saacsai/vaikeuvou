@@ -1,25 +1,32 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseAdmin } from '@/lib/supabase'
 import { generateSlug } from '@/lib/slug'
-import { getSession, canCreateLocal } from '@/lib/auth'
-import { composeLocalBrief } from '@/lib/blogBrief'
+import { getSession } from '@/lib/auth'
 
+// Local nunca nasce por autosserviço — só completando um convite (ver
+// app/convite/[token]). O convite já existe antes do Local (criado por quem
+// pode convidar, ver /api/convites-local); aqui só fechamos o cadastro.
 export async function POST(req: NextRequest) {
   const session = await getSession()
   if (!session) return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 })
-  // Mesma trava de app/criar-local/page.tsx — nunca confiar só na validação
-  // do cliente (a UI já bloqueia, mas a rota precisa bloquear de novo).
-  if (!canCreateLocal(session.users)) {
-    return NextResponse.json({ error: 'Cadastro de Local disponível só por indicação.' }, { status: 403 })
-  }
 
-  const { nome, cidade, categoria, descricao, endereco, contato, horario, link } = await req.json()
+  const { token, nome, cidade, categoria, descricao, endereco, contato, horario, link } = await req.json()
 
+  if (!token) return NextResponse.json({ error: 'Convite inválido.' }, { status: 400 })
   if (!nome?.trim() || !cidade?.trim()) {
     return NextResponse.json({ error: 'Nome e cidade são obrigatórios.' }, { status: 400 })
   }
 
   const sb = getSupabaseAdmin()
+
+  const { data: convite } = await sb
+    .from('convites_local')
+    .select('id, criado_por_user_id, usado_em')
+    .eq('token', token)
+    .maybeSingle()
+
+  if (!convite) return NextResponse.json({ error: 'Convite não encontrado.' }, { status: 404 })
+  if (convite.usado_em) return NextResponse.json({ error: 'Esse convite já foi usado.' }, { status: 409 })
 
   let slug = generateSlug(nome)
   let tentativas = 0
@@ -43,22 +50,30 @@ export async function POST(req: NextRequest) {
       horario: horario || null,
       link: link || null,
       dono_user_id: session.user_id,
+      // Responsável direto = quem mandou o convite (vendedor ou curador).
+      curador_user_id: convite.criado_por_user_id,
+      ativo: true,
     })
-    .select('id, slug, edit_token')
+    .select('id, slug')
     .single()
 
   if (error || !data) {
     return NextResponse.json({ error: error?.message ?? 'Erro ao cadastrar Local' }, { status: 500 })
   }
 
-  // Entra na mesma fila editorial que #VamoAí/#Tendeu/etc já usam — vira post
-  // de verdade no WordPress por processamento manual (ver app/admin/pautas).
-  await sb.from('blog_briefs').insert({
-    tipo: 'Local',
-    titulo: nome.trim(),
-    ideias_centrais: composeLocalBrief({ nome, cidade, categoria, descricao, endereco, contato, horario, link }),
-    status: 'pendente',
-  })
+  await sb
+    .from('convites_local')
+    .update({ usado_em: new Date().toISOString(), local_id: data.id })
+    .eq('id', convite.id)
 
-  return NextResponse.json({ ok: true, slug: data.slug, edit_token: data.edit_token })
+  // Completar o convite é o que promove a pessoa a responsavel_local — só
+  // sobe de papel se ainda for 'comum' (não rebaixa alguém que já é
+  // curador/vendedor/superadmin por engano).
+  await sb
+    .from('users')
+    .update({ role: 'responsavel_local' })
+    .eq('id', session.user_id)
+    .eq('role', 'comum')
+
+  return NextResponse.json({ ok: true, slug: data.slug })
 }

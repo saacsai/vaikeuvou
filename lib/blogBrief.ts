@@ -45,30 +45,3 @@ export function composeVamoAiBrief(evento: {
 
   return partes.join('\n')
 }
-
-// Mesma lógica do #VamoAí? acima, pro brief de um Local novo (Fase B do
-// pivô por cidade) — vira post de verdade no WordPress, processamento
-// manual via Claude Code.
-export function composeLocalBrief(local: {
-  nome: string
-  cidade: string | null
-  categoria: string | null
-  descricao: string | null
-  endereco: string | null
-  contato: string | null
-  horario: string | null
-  link: string | null
-}): string {
-  const partes: string[] = []
-
-  partes.push(`Nome do Local: ${local.nome}`)
-  if (local.categoria) partes.push(`Categoria: ${local.categoria}`)
-  if (local.cidade) partes.push(`Cidade: ${local.cidade}`)
-  if (local.endereco) partes.push(`Endereço: ${local.endereco}`)
-  if (local.contato) partes.push(`Contato: ${local.contato}`)
-  if (local.horario) partes.push(`Horário de funcionamento: ${local.horario}`)
-  if (local.link) partes.push(`Site/Instagram: ${local.link}`)
-  if (local.descricao) partes.push(`Descrição de quem cadastrou: ${local.descricao}`)
-
-  return partes.join('\n')
-}

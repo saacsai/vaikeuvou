@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { getSupabaseAdmin } from '@/lib/supabase'
-import { getSession, canAccessPautas, canCreateLocal } from '@/lib/auth'
+import { getSession, canAccessPautas, canInviteLocal } from '@/lib/auth'
 import { ProfilePopover } from '@/components/AppHeaderNav'
 import AppFooter from '@/components/AppFooter'
 import ConfirmarProdutoButton from '@/components/ConfirmarProdutoButton'
@@ -129,7 +129,7 @@ export default async function ConvidadosPage({ params }: Props) {
               <Image src="/logo.png" alt="vaikeuvou" width={1230} height={315} className="h-[43px] md:h-[47px] w-auto -mt-[25px]" />
             </a>
             <div className="flex items-center gap-1 md:hidden">
-              <ProfilePopover userName={session?.users.name ?? null} userAvatar={session?.users.avatar_url ?? null} podeCriarPost={canAccessPautas(session?.users)} podeCriarLocal={canCreateLocal(session?.users)} />
+              <ProfilePopover userName={session?.users.name ?? null} userAvatar={session?.users.avatar_url ?? null} podeCriarPost={canAccessPautas(session?.users)} podeConvidarLocal={canInviteLocal(session?.users)} />
             </div>
           </div>
 
@@ -143,7 +143,7 @@ export default async function ConvidadosPage({ params }: Props) {
           </div>
 
           <div className="hidden md:flex items-center gap-1 flex-shrink-0">
-            <ProfilePopover userName={session?.users.name ?? null} userAvatar={session?.users.avatar_url ?? null} podeCriarPost={canAccessPautas(session?.users)} podeCriarLocal={canCreateLocal(session?.users)} />
+            <ProfilePopover userName={session?.users.name ?? null} userAvatar={session?.users.avatar_url ?? null} podeCriarPost={canAccessPautas(session?.users)} podeConvidarLocal={canInviteLocal(session?.users)} />
           </div>
         </div>
 

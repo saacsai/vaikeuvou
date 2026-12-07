@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import { redirect } from 'next/navigation'
-import { getSession, canAccessPautas, canCreateLocal } from '@/lib/auth'
+import { getSession, canAccessPautas, canInviteLocal } from '@/lib/auth'
 import { getSupabaseAdmin } from '@/lib/supabase'
 import { fmtDate } from '@/lib/slug'
 import { ProfilePopover } from '@/components/AppHeaderNav'
@@ -95,7 +95,7 @@ export default async function MeusEventosPage({ searchParams }: Props) {
 
   const user = session.users
   const podeCriarPost = canAccessPautas(user)
-  const podeCriarLocal = canCreateLocal(user)
+  const podeConvidarLocal = canInviteLocal(user)
   const semConvites = totalFuturos === 0 && totalPassados === 0 && totalConfirmFuturos === 0 && totalConfirmPassados === 0
 
   return (
@@ -110,7 +110,7 @@ export default async function MeusEventosPage({ searchParams }: Props) {
                 <Image src="/logo.png" alt="vaikeuvou" width={1230} height={315} className="h-[43px] md:h-[47px] w-auto -mt-[25px]" />
               </a>
               <div className="flex items-center gap-1 md:hidden">
-                <ProfilePopover userName={user.name} userAvatar={user.avatar_url} podeCriarPost={podeCriarPost} podeCriarLocal={podeCriarLocal} />
+                <ProfilePopover userName={user.name} userAvatar={user.avatar_url} podeCriarPost={podeCriarPost} podeConvidarLocal={podeConvidarLocal} />
               </div>
             </div>
 
@@ -120,7 +120,7 @@ export default async function MeusEventosPage({ searchParams }: Props) {
             </div>
 
             <div className="hidden md:flex items-center gap-1 flex-shrink-0">
-              <ProfilePopover userName={user.name} userAvatar={user.avatar_url} podeCriarPost={podeCriarPost} podeCriarLocal={podeCriarLocal} />
+              <ProfilePopover userName={user.name} userAvatar={user.avatar_url} podeCriarPost={podeCriarPost} podeConvidarLocal={podeConvidarLocal} />
             </div>
           </div>
 

@@ -16,7 +16,7 @@ type Usuario = {
   created_at: string
   comissao_percentual: number | null
   pode_criar_post: boolean
-  pode_criar_local: boolean
+  role: 'superadmin' | 'curador' | 'vendedor' | 'responsavel_local' | 'comum'
 }
 
 type Props = { searchParams: Promise<{ q?: string; page?: string }> }
@@ -31,7 +31,7 @@ export default async function AdminUsuariosPage({ searchParams }: Props) {
 
   let query = sb
     .from('users')
-    .select('id, name, phone, avatar_url, bio, instagram, created_at, comissao_percentual, pode_criar_post, pode_criar_local', { count: 'exact' })
+    .select('id, name, phone, avatar_url, bio, instagram, created_at, comissao_percentual, pode_criar_post, role', { count: 'exact' })
 
   if (q?.trim()) {
     const termo = q.trim()
@@ -63,7 +63,7 @@ export default async function AdminUsuariosPage({ searchParams }: Props) {
               <th className="px-4 py-3">Perfil</th>
               <th className="px-4 py-3">Comissão</th>
               <th className="px-4 py-3">Criar post</th>
-              <th className="px-4 py-3">Criar Local</th>
+              <th className="px-4 py-3">Papel</th>
               <th className="px-4 py-3">Criado em</th>
               <th className="px-4 py-3" />
             </tr>

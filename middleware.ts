@@ -9,11 +9,22 @@ import type { NextRequest } from 'next/server'
 // como cidade.
 const CIDADE_HOST_RE = /^([a-z0-9-]+)\.vaikeuvou\.app$/
 
+// Rotas compartilhadas (login, convite, dashboard etc.) precisam continuar
+// funcionando idênticas não importa o host — só o que NÃO é nenhuma dessas
+// vira conteúdo de cidade (home "/" ou "/<slug-do-local>"). Atualizar essa
+// lista sempre que uma rota de nível raiz nova entrar em app/.
+const ROTAS_COMPARTILHADAS = [
+  'admin', 'checkin', 'como-funciona', 'convidar-local', 'convite', 'criar',
+  'dashboard', 'e', 'embed', 'exclusao-de-dados', 'fale', 'historia',
+  'login', 'meus-convites', 'perfil',
+]
+
 export function middleware(request: NextRequest) {
   const host = request.headers.get('host') ?? ''
   const match = host.match(CIDADE_HOST_RE)
+  const primeiroSegmento = request.nextUrl.pathname.split('/')[1] ?? ''
 
-  if (match && match[1] !== 'live' && match[1] !== 'www') {
+  if (match && match[1] !== 'live' && match[1] !== 'www' && !ROTAS_COMPARTILHADAS.includes(primeiroSegmento)) {
     const cidade = match[1]
     const url = request.nextUrl.clone()
     url.pathname = `/cidades/${cidade}${request.nextUrl.pathname}`

@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { getSession, canAccessPautas, canCreateLocal } from '@/lib/auth'
+import { getSession, canAccessPautas, canInviteLocal } from '@/lib/auth'
 import CriarClient from './CriarClient'
 
 export default async function CriarPage() {
@@ -14,7 +14,7 @@ export default async function CriarPage() {
       userInstagram={session.users.instagram}
       termsAccepted={!!session.users.terms_accepted_at}
       podeCriarPost={canAccessPautas(session.users)}
-      podeCriarLocal={canCreateLocal(session.users)}
+      podeConvidarLocal={canInviteLocal(session.users)}
     />
   )
 }

@@ -25,7 +25,7 @@ export async function getSession() {
     .update({ expires_at: new Date(Date.now() + SLIDING_MS).toISOString() })
     .eq('token', token)
 
-  return session as { id: string; token: string; user_id: string; users: { id: string; phone: string; name: string | null; email: string | null; avatar_url: string | null; bio: string | null; vibe: string | null; instagram: string | null; credits: number; terms_accepted_at: string | null; mp_access_token: string | null; mp_refresh_token: string | null; mp_user_id: string | null; comissao_percentual: number | null; pode_criar_post: boolean; pode_criar_local: boolean } }
+  return session as { id: string; token: string; user_id: string; users: { id: string; phone: string; name: string | null; email: string | null; avatar_url: string | null; bio: string | null; vibe: string | null; instagram: string | null; credits: number; terms_accepted_at: string | null; mp_access_token: string | null; mp_refresh_token: string | null; mp_user_id: string | null; comissao_percentual: number | null; pode_criar_post: boolean; role: Role } }
 }
 
 export function isAdminPhone(phone: string | null | undefined): boolean {
@@ -47,15 +47,17 @@ export function canAccessPautas(user: PautasUser): boolean {
   return !!user.phone && editores.includes(user.phone)
 }
 
-type LocalUser = { phone?: string | null; pode_criar_local?: boolean | null } | null | undefined
+export type Role = 'superadmin' | 'curador' | 'vendedor' | 'responsavel_local' | 'comum'
 
-// Criar Local é cobrado (com abono negociado caso a caso pelo curador) — por
-// isso não é autosserviço aberto, só quem o admin indicou manualmente em
-// /admin/usuarios (mesmo padrão de pode_criar_post), além do próprio admin.
-export function canCreateLocal(user: LocalUser): boolean {
+type RoleUser = { phone?: string | null; role?: Role | null } | null | undefined
+
+// Criar Local nunca é autosserviço — só nasce por convite de quem pode
+// convidar (curador, vendedor, ou o admin direto). Ver
+// vaikeuvou_pivot_b2b2c_curadoria.md.
+export function canInviteLocal(user: RoleUser): boolean {
   if (!user) return false
   if (isAdminPhone(user.phone)) return true
-  return !!user.pode_criar_local
+  return user.role === 'curador' || user.role === 'vendedor' || user.role === 'superadmin'
 }
 
 export function normalizePhone(raw: string): string {

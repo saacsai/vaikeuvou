@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import Image from 'next/image'
-import { getSession, isAdminPhone, canAccessPautas, canCreateLocal } from '@/lib/auth'
+import { getSession, isAdminPhone, canAccessPautas, canInviteLocal } from '@/lib/auth'
 import { getSupabaseAdmin } from '@/lib/supabase'
 import { ProfilePopover } from '@/components/AppHeaderNav'
 
@@ -42,7 +42,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                 userName={session.users.name}
                 userAvatar={session.users.avatar_url}
                 podeCriarPost={canAccessPautas(session.users)}
-                podeCriarLocal={canCreateLocal(session.users)}
+                podeConvidarLocal={canInviteLocal(session.users)}
               />
             </div>
           </div>
@@ -57,7 +57,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               userName={session.users.name}
               userAvatar={session.users.avatar_url}
               podeCriarPost={canAccessPautas(session.users)}
-              podeCriarLocal={canCreateLocal(session.users)}
+              podeConvidarLocal={canInviteLocal(session.users)}
             />
           </div>
         </div>
