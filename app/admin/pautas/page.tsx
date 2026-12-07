@@ -11,6 +11,7 @@ const TAG_LABEL: Record<string, string> = {
   VamoAi:      '#VamoAí?',
   SouFa:       '#SouFã',
   Revisar:     'Revisar',
+  Local:       'Local',
 }
 
 export default async function AdminPautasPage() {

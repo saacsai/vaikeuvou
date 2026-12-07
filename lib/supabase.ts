@@ -65,9 +65,34 @@ export type Event = {
   produto_descricao: string | null
   /** O que a pessoa ganha em troca (ex: "Fila preferencial", "Muda de árvore de brinde") */
   produto_vantagem: string | null
+  /** Evento pendurado dentro de um Local (ver tipo Local) — nullable, evento
+   *  continua existindo sozinho sem isso. */
+  local_id: string | null
 }
 
-export type BlogBriefTipo = 'VaikeuFui' | 'Tendeu' | 'ProntoFalei' | 'VamoAi' | 'Revisar' | 'SouFa'
+export type Local = {
+  id: string
+  slug: string
+  nome: string
+  cidade: string | null
+  categoria: string | null
+  descricao: string | null
+  endereco: string | null
+  contato: string | null
+  horario: string | null
+  link: string | null
+  dono_user_id: string
+  curador_user_id: string | null
+  parent_local_id: string | null
+  /** Preenchido quando o post correspondente é publicado no WordPress. */
+  wp_post_id: number | null
+  wp_post_url: string | null
+  edit_token: string
+  ativo: boolean
+  created_at: string
+}
+
+export type BlogBriefTipo = 'VaikeuFui' | 'Tendeu' | 'ProntoFalei' | 'VamoAi' | 'Revisar' | 'SouFa' | 'Local'
 export type BlogBriefStatus = 'pendente' | 'gerado'
 
 export type BlogBrief = {
@@ -87,6 +112,9 @@ export type Rsvp = {
   event_id: string
   user_name: string
   user_phone: string
+  /** Identidade de verdade quando confirmado logado (OAuth não garante
+   *  telefone) — nullable, quem confirma anônimo não tem isso preenchido. */
+  user_id: string | null
   parent_rsvp_id: string | null
   depth_level: number
   created_at: string
