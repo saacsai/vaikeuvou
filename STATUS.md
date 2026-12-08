@@ -1,6 +1,86 @@
 # vaikeuvou.app — Status
 
-Última atualização: 2026-11-19
+Última atualização: 2026-12-08
+
+## Sessão 2026-12-08 (parte 3) — Passo 5 do pivô: evento só pra dono de Local ativo na cidade
+
+Fechou o pré-requisito técnico pra validar a tese de sustentabilidade do modelo em Bertioga (ver
+`[[vaikeuvou_pivot_b2b2c_curadoria]]`): sem evento vinculado a um Local, não tem como medir se
+comerciante paga pra estar listado nem se consumidor gasta via voucher.
+
+**Escopo confirmado antes de construir**: a trava vale só dentro do contexto de cidade. O `/criar`
+genérico (`live.vaikeuvou.app`, produto de ticketing original) continua aberto pra qualquer
+usuário logado, intocado — restringir isso globalmente quebraria organizadores comuns de hoje
+(ex: "Aulas de Surf em Bertioga", "Defesa Pessoal para Mulheres").
+
+**Construído**:
+- Nova rota `app/cidades/[cidade]/criar-evento/page.tsx` (ex: `bertioga.vaikeuvou.app/criar-evento`)
+  — gate: só quem é `dono_user_id` de um Local `ativo` naquela cidade entra; zero Local mostra
+  bloqueio amigável ("fale com seu curador"), um Local renderiza o form direto, mais de um mostra
+  seletor simples.
+- Reaproveitado o wizard inteiro de `/criar` (`CriarClient.tsx`) via prop nova opcional `local` —
+  trava a cidade, pré-preenche o endereço, manda `local_id` no POST — em vez de duplicar form.
+- `app/api/eventos/route.ts` aceita `local_id` opcional, mas **nunca confia no cliente**: valida
+  no servidor que `dono_user_id` da sessão bate com o Local e que ele está `ativo` antes de gravar
+  (403 caso contrário).
+- Botão "+ Criar evento" na página pública do Local (`[localSlug]/page.tsx`), visível só pro dono
+  (`getSession()` comparado a `dono_user_id`).
+
+Testado ponta a ponta em produção com dados descartáveis (usuário+sessão+Local criados via REST,
+apagados depois): dono vê o botão e cria evento com sucesso (`local_id` gravado, evento aparece
+na lista do Local); visitante comum não vê o botão; tentativa de passar `local_id` de Local
+alheio retorna 403; usuário sem Local ativo em `/criar-evento` vê o bloqueio, não erro. `/criar`
+genérico conferido intocado. Build+lint limpos, commit `8652d29`, push feito.
+
+## Sessão 2026-12-08 (parte 2) — tese de franqueamento: Meta IRL como validação, não ameaça
+
+Notícia do Meta IRL (app da Meta pra descoberta de evento + organização de encontro presencial,
+mirando Geração Z, alternativa ao Facebook Events) virou gatilho de discussão estratégica — leitura
+de Luciano: é boa notícia, não ameaça, **desde que o vaikeuvou não compita na mesma camada**
+(RSVP genérico, grandes metrópoles/eventos). A Meta não vai atrás de comércio local pequeno e
+curadoria hiperlocal — é exatamente a camada em que o pivô B2B2C já estava apostando.
+
+**Tese de saída**: se o vaikeuvou provar que o modelo escala pra várias cidades, alguém (Meta ou
+outro) compra em vez de competir — não compensa pra big tech montar rede de curador local cidade
+por cidade.
+
+**Ponto cego identificado**: Bertioga funcionar hoje depende do Sandro ser ao mesmo tempo sócio
+E morador de Bertioga — coincidência, não mecanismo replicável. Curador precisa ser morador da
+própria cidade (pré-requisito estrutural). O gargalo real de escala é o funil de recrutamento de
+curador local numa cidade sem rede prévia do fundador.
+
+**Correção de sequência, na mesma conversa**: esse funil só importa DEPOIS de provar o loop básico
+de sustentabilidade numa cidade só — comerciante paga pra estar listado + consumidor realmente
+gasta via voucher. Nenhum dos dois lados tinha como ser medido (voucher nunca foi construído) —
+por isso a prioridade de produto virou o voucher de grupo, não o funil multi-cidade. Detalhe
+completo (toda a cadeia de raciocínio) em `[[vaikeuvou_pivot_b2b2c_curadoria]]`.
+
+## Sessão 2026-12-08 — Facebook OAuth: bug contornado, botão reativado, Advanced Access enviada
+
+Retomada do bug de persistência aberto na Meta (ticket #1203335829021651, arrastando desde
+2026-12-06). Mark/Ojas (suporte Meta) apontaram dois bloqueios reais, distintos do que
+imaginávamos: (1) campo "Valid OAuth Redirect URIs" vazio (Strict Mode exige preenchido), (2) app
+só em Basic access pra `public_profile`/`email`, limitando login a quem já tem papel no app.
+
+**Reproduzindo o preenchimento do redirect URI de novo**, confirmei que o bug é intermitente e
+baseado em tempo, não em reload/clique — o campo vira tag corretamente ao digitar+Enter, mas às
+vezes se autoapaga sozinho em ~3s sem nenhuma interação; em outras tentativas idênticas, segura.
+Parece corrida entre o estado local do form e um refetch em background. Numa tentativa em que
+segurou, salvei, confirmei persistência após reload em aba nova, e o diálogo real
+`facebook.com/v21.0/dialog/oauth` passou a carregar certo (sem erro de domínio) — testado via
+`https://live.vaikeuvou.app/api/auth/facebook`, funciona pra contas com papel no app. Reportado de
+volta no ticket.
+
+**Reativado o botão "Entrar com o Facebook"** em `app/login/page.tsx` (estava comentado/escondido
+desde 2026-12-06 esperando esse bug) — mesmo padrão visual do Google, ícone oficial, testado ao
+vivo por Luciano em produção. Commit `dc281a3`.
+
+**Pedido de Advanced Access enviado pra App Review da Meta** (`public_profile`+`email`, necessário
+pra login funcionar pra qualquer usuário, não só quem tem papel no app) — preenchido com operadores
+de dados (Supabase + Vercel, EUA) e entidade responsável (Luciano Maeda Estratégia Empresarial
+LTDA, Brasil, ver `[[vaikeuvou_cnpj]]`), instruções de teste reais pro analista da Meta. Status:
+"Análise em andamento", prazo até 20 dias — **nada a fazer até a resposta chegar**. Detalhe
+completo em `[[vaikeuvou_fase_a_oauth_status]]`.
 
 ## Sessão 2026-11-19 (parte 4) — quem já confirmou não vê mais o BORA de novo
 
