@@ -85,11 +85,15 @@ export type Local = {
   dono_user_id: string
   curador_user_id: string | null
   parent_local_id: string | null
-  /** Preenchido quando o post correspondente é publicado no WordPress. */
+  /** @deprecated Resquício do pipeline Local=WordPress, abandonado — ver
+   *  vaikeuvou_pivot_b2b2c_curadoria.md. Não usado mais. */
   wp_post_id: number | null
   wp_post_url: string | null
   edit_token: string
   ativo: boolean
+  /** 'comercial' paga pra estar listado; 'atracao' é grátis, mantida por um
+   *  Guia em troca de poder criar eventos (passeio/pacote) vinculados. */
+  tipo: 'comercial' | 'atracao'
   created_at: string
 }
 

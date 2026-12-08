@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
 
   const { data: convite } = await sb
     .from('convites_local')
-    .select('id, criado_por_user_id, usado_em')
+    .select('id, criado_por_user_id, usado_em, tipo')
     .eq('token', token)
     .maybeSingle()
 
@@ -53,6 +53,9 @@ export async function POST(req: NextRequest) {
       dono_user_id: session.user_id,
       // Responsável direto = quem mandou o convite (vendedor ou curador).
       curador_user_id: convite.criado_por_user_id,
+      // Derivado do convite, nunca do que o cliente manda — tipo decide a
+      // cobrança (comercial) ou não (atração/guia).
+      tipo: convite.tipo,
       ativo: true,
     })
     .select('id, slug')

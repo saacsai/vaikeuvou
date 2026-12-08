@@ -11,7 +11,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Não autorizado.' }, { status: 403 })
   }
 
-  const { nome_sugerido, cidade_sugerida } = await req.json().catch(() => ({}))
+  const { nome_sugerido, cidade_sugerida, tipo } = await req.json().catch(() => ({}))
+
+  if (tipo !== undefined && tipo !== 'comercial' && tipo !== 'atracao') {
+    return NextResponse.json({ error: 'tipo inválido' }, { status: 400 })
+  }
 
   const sb = getSupabaseAdmin()
   const { data, error } = await sb
@@ -20,6 +24,7 @@ export async function POST(req: NextRequest) {
       criado_por_user_id: session.user_id,
       nome_sugerido: nome_sugerido || null,
       cidade_sugerida: cidade_sugerida || null,
+      tipo: tipo || 'comercial',
     })
     .select('token')
     .single()

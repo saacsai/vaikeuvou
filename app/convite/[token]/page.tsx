@@ -13,7 +13,7 @@ export default async function ConvitePage({ params }: Props) {
   const sb = getSupabaseAdmin()
   const { data: convite } = await sb
     .from('convites_local')
-    .select('nome_sugerido, cidade_sugerida, usado_em')
+    .select('nome_sugerido, cidade_sugerida, usado_em, tipo')
     .eq('token', token)
     .maybeSingle()
 
@@ -25,6 +25,7 @@ export default async function ConvitePage({ params }: Props) {
       usado={!!convite.usado_em}
       nomeSugerido={convite.nome_sugerido}
       cidadeSugerida={convite.cidade_sugerida}
+      tipo={convite.tipo as 'comercial' | 'atracao'}
     />
   )
 }

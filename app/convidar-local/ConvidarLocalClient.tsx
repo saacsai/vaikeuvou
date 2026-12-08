@@ -4,7 +4,10 @@ import { useState } from 'react'
 import Image from 'next/image'
 import AppFooter from '@/components/AppFooter'
 
+type Tipo = 'comercial' | 'atracao'
+
 export default function ConvidarLocalClient() {
+  const [tipo, setTipo] = useState<Tipo>('comercial')
   const [nomeSugerido, setNomeSugerido] = useState('')
   const [cidadeSugerida, setCidadeSugerida] = useState('')
   const [saving, setSaving] = useState(false)
@@ -18,7 +21,7 @@ export default function ConvidarLocalClient() {
     const res = await fetch('/api/convites-local', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nome_sugerido: nomeSugerido, cidade_sugerida: cidadeSugerida }),
+      body: JSON.stringify({ nome_sugerido: nomeSugerido, cidade_sugerida: cidadeSugerida, tipo }),
     })
     const json = await res.json().catch(() => null)
     if (!res.ok || !json) { setErro(json?.error ?? 'Erro ao gerar convite.'); setSaving(false); return }
@@ -61,7 +64,7 @@ export default function ConvidarLocalClient() {
                 {copiado ? 'Copiado!' : 'Copiar link'}
               </button>
               <button
-                onClick={() => { setLink(''); setNomeSugerido(''); setCidadeSugerida('') }}
+                onClick={() => { setLink(''); setNomeSugerido(''); setCidadeSugerida(''); setTipo('comercial') }}
                 className="w-full text-center text-sm text-gray-400 hover:text-gray-600"
               >
                 Gerar outro convite
@@ -71,13 +74,39 @@ export default function ConvidarLocalClient() {
             <div className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">
-                  Nome do Local (opcional)
+                  Tipo de convite
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setTipo('comercial')}
+                    className={`py-3 rounded-xl text-sm font-bold uppercase tracking-wide border transition-colors ${tipo === 'comercial' ? 'bg-brand text-white border-brand' : 'bg-white text-gray-500 border-gray-200'}`}
+                  >
+                    Local comercial
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTipo('atracao')}
+                    className={`py-3 rounded-xl text-sm font-bold uppercase tracking-wide border transition-colors ${tipo === 'atracao' ? 'bg-brand text-white border-brand' : 'bg-white text-gray-500 border-gray-200'}`}
+                  >
+                    Atração / Guia
+                  </button>
+                </div>
+                <p className="text-xs text-gray-400 mt-1.5">
+                  {tipo === 'comercial'
+                    ? 'Bar, restaurante, hotel — paga pra estar listado.'
+                    : 'Praia, cachoeira, forte — grátis, o Guia cria passeios/pacotes depois.'}
+                </p>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">
+                  Nome {tipo === 'atracao' ? 'da Atração' : 'do Local'} (opcional)
                 </label>
                 <input
                   type="text"
                   value={nomeSugerido}
                   onChange={e => setNomeSugerido(e.target.value)}
-                  placeholder="Bar do Zé"
+                  placeholder={tipo === 'atracao' ? 'Praia da Enseada' : 'Bar do Zé'}
                   className="w-full bg-white border border-gray-300 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 outline-none focus:border-brand text-base"
                 />
               </div>

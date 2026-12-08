@@ -9,9 +9,12 @@ type Props = {
   usado: boolean
   nomeSugerido: string | null
   cidadeSugerida: string | null
+  tipo: 'comercial' | 'atracao'
 }
 
-export default function ConviteClient({ token, usado, nomeSugerido, cidadeSugerida }: Props) {
+export default function ConviteClient({ token, usado, nomeSugerido, cidadeSugerida, tipo }: Props) {
+  const ehAtracao = tipo === 'atracao'
+  const rotulo = ehAtracao ? 'Atração' : 'Local'
   const [nome,      setNome]      = useState(nomeSugerido ?? '')
   const [cidade,    setCidade]    = useState(cidadeSugerida ?? '')
   const [categoria, setCategoria] = useState('')
@@ -60,9 +63,9 @@ export default function ConviteClient({ token, usado, nomeSugerido, cidadeSugeri
       <Shell>
         <div className="text-center space-y-3">
           <div className="text-5xl">🎉</div>
-          <h1 className="text-2xl font-bold">Local cadastrado!</h1>
+          <h1 className="text-2xl font-bold">{rotulo} cadastrad{ehAtracao ? 'a' : 'o'}!</h1>
           <p className="text-gray-500 text-sm max-w-sm mx-auto">
-            {nome} já está no ar em vaikeuvou.app. Agora você pode editar os dados e criar eventos vinculados a ele.
+            {nome} já está no ar em vaikeuvou.app. Agora você pode editar os dados e criar eventos vinculados a {ehAtracao ? 'ela' : 'ele'}{ehAtracao ? ' — tipo um passeio ou pacote' : ''}.
           </p>
           <a href="/meus-convites" className="inline-block text-brand font-semibold text-sm hover:text-brand-dark">
             Ir pros meus eventos
@@ -75,12 +78,16 @@ export default function ConviteClient({ token, usado, nomeSugerido, cidadeSugeri
   return (
     <Shell>
       <div className="text-center mb-6">
-        <h1 className="text-2xl font-extrabold text-gray-900">Cadastrar seu Local</h1>
-        <p className="text-gray-400 text-sm mt-1">Você foi convidado a colocar seu espaço no vaikeuvou.</p>
+        <h1 className="text-2xl font-extrabold text-gray-900">Cadastrar {ehAtracao ? 'uma Atração' : 'seu Local'}</h1>
+        <p className="text-gray-400 text-sm mt-1">
+          {ehAtracao
+            ? 'Você foi convidado a cuidar dessa atração no vaikeuvou — depois você cria passeios e pacotes vinculados a ela.'
+            : 'Você foi convidado a colocar seu espaço no vaikeuvou.'}
+        </p>
       </div>
 
       <div className="space-y-4">
-        <Campo label="Nome do Local *" value={nome} onChange={setNome} placeholder="Bar do Zé" />
+        <Campo label={`Nome ${ehAtracao ? 'da Atração' : 'do Local'} *`} value={nome} onChange={setNome} placeholder={ehAtracao ? 'Praia da Enseada' : 'Bar do Zé'} />
         <Campo label="Cidade *" value={cidade} onChange={setCidade} placeholder="Bertioga" />
         <Campo label="Categoria" value={categoria} onChange={setCategoria} placeholder="Bar, restaurante, hotel..." />
         <Campo label="Endereço" value={endereco} onChange={setEndereco} placeholder="Rua tal, 123" />
