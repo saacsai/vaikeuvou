@@ -23,6 +23,8 @@ const ETAPAS = ['Básico', 'Preço', 'Vagas', 'Capa', 'Revisão']
 
 type Form = EventFormFields
 
+type LocalVinculado = { id: string; nome: string; cidade: string; endereco: string | null }
+
 type Props = {
   userName: string | null
   userAvatar: string | null
@@ -31,15 +33,16 @@ type Props = {
   termsAccepted: boolean
   podeCriarPost?: boolean
   podeConvidarLocal?: boolean
+  local?: LocalVinculado
 }
 
-export default function CriarClient({ userName, userAvatar, userBio, userInstagram, termsAccepted, podeCriarPost, podeConvidarLocal }: Props) {
+export default function CriarClient({ userName, userAvatar, userBio, userInstagram, termsAccepted, podeCriarPost, podeConvidarLocal, local }: Props) {
   const router = useRouter()
   const [form, setForm] = useState<Form>({
     title: '', event_date: '', event_date_fim: '', event_time: '', duration_minutes: '',
-    location: '', description: '', descricao_evento: '', max_depth: 2,
+    location: local?.endereco ?? '', description: '', descricao_evento: '', max_depth: 2,
     external_url: '', external_url_label: '', video_url: '',
-    bg_image_url: '', cidade: '',
+    bg_image_url: '', cidade: local?.cidade ?? '',
     valor: '', descricao_pacote: '', programacao: '', max_parcelas: 3,
     produto_descricao: '', produto_vantagem: '',
     divulgar_blog: false,
@@ -173,6 +176,7 @@ export default function CriarClient({ userName, userAvatar, userBio, userInstagr
         ...form, event_date,
         event_date_fim: multiDia ? form.event_date_fim : '',
         bg_image_url: pendingHeaderImage ? '' : form.bg_image_url,
+        local_id: local?.id,
       }),
     })
     const json = await res.json()
@@ -214,7 +218,9 @@ export default function CriarClient({ userName, userAvatar, userBio, userInstagr
             <span className="text-gray-300 text-sm whitespace-nowrap">»</span>
             <a href="/meus-convites" className="text-gray-400 hover:text-gray-600 text-sm whitespace-nowrap">Meus eventos</a>
             <span className="text-gray-300 text-sm whitespace-nowrap">»</span>
-            <span className="text-brand font-bold text-[25px] whitespace-nowrap">Criar evento</span>
+            <span className="text-brand font-bold text-[25px] whitespace-nowrap">
+              {local ? `Criar evento · ${local.nome}` : 'Criar evento'}
+            </span>
           </div>
 
           <div className="hidden md:flex items-center gap-1 flex-shrink-0">
@@ -317,15 +323,17 @@ export default function CriarClient({ userName, userAvatar, userBio, userInstagr
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">Cidade (opcional)</label>
-                <input
-                  value={form.cidade}
-                  onChange={e => set('cidade', e.target.value)}
-                  placeholder="Só pra eventos ligados a um QG/destino turístico"
-                  className="w-full bg-white border border-gray-300 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 outline-none focus:border-brand text-sm"
-                />
-              </div>
+              {!local && (
+                <div>
+                  <label className="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">Cidade (opcional)</label>
+                  <input
+                    value={form.cidade}
+                    onChange={e => set('cidade', e.target.value)}
+                    placeholder="Só pra eventos ligados a um QG/destino turístico"
+                    className="w-full bg-white border border-gray-300 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 outline-none focus:border-brand text-sm"
+                  />
+                </div>
+              )}
 
               <div>
                 <label className="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">Descrição do evento</label>

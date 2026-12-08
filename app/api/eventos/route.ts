@@ -17,6 +17,7 @@ export async function POST(req: NextRequest) {
     vagas_minimas, vagas_maximas, data_viabilizacao,
     organizador_nome, organizador_descricao, organizador_endereco,
     organizador_contato, organizador_horario, organizador_link,
+    local_id,
   } = await req.json()
 
   if (!title || !event_date) {
@@ -39,6 +40,21 @@ export async function POST(req: NextRequest) {
 
   const phone = session.users.phone
   const sb    = getSupabaseAdmin()
+
+  // Evento vinculado a Local (criado em /cidades/[cidade]/criar-evento) —
+  // nunca confia no local_id do cliente sem checar que o dono da sessão é
+  // o dono_user_id do Local e que ele está ativo.
+  if (local_id) {
+    const { data: local } = await sb
+      .from('locals')
+      .select('id, dono_user_id, ativo')
+      .eq('id', local_id)
+      .single()
+
+    if (!local || !local.ativo || local.dono_user_id !== session.user_id) {
+      return NextResponse.json({ error: 'Local inválido.' }, { status: 403 })
+    }
+  }
 
   // Comissão não é definida pelo organizador — é combinada por cliente no
   // admin (app/admin/usuarios). Sem configuração, cobra o padrão de 15%.
@@ -104,6 +120,7 @@ export async function POST(req: NextRequest) {
       organizador_link:       organizador_link || null,
       creator_phone: phone,
       user_id:       session.user_id,
+      local_id:      local_id || null,
     })
     .select('id, slug, edit_token')
     .single()

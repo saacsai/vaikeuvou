@@ -2,6 +2,7 @@ import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { getSupabase, getSupabaseAdmin } from '@/lib/supabase'
 import { fmtDate } from '@/lib/slug'
+import { getSession } from '@/lib/auth'
 
 type Props = { params: Promise<{ cidade: string; localSlug: string }> }
 
@@ -22,6 +23,9 @@ export default async function LocalPage({ params }: Props) {
     .single()
 
   if (!local) notFound()
+
+  const session = await getSession()
+  const ehDono = session?.user_id === local.dono_user_id
 
   const { data: eventos } = await sb
     .from('events')
@@ -78,7 +82,14 @@ export default async function LocalPage({ params }: Props) {
           )}
 
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wide text-gray-400 mb-2">Eventos neste local</p>
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-gray-400">Eventos neste local</p>
+              {ehDono && (
+                <a href="/criar-evento" className="text-xs font-semibold text-[#FF6600] hover:text-brand-dark">
+                  + Criar evento
+                </a>
+              )}
+            </div>
             {!eventos || eventos.length === 0 ? (
               <p className="text-gray-400 text-sm">Nenhum evento marcado por aqui ainda.</p>
             ) : (
