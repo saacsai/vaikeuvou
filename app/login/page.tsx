@@ -48,7 +48,7 @@ function LoginForm() {
                 <Image src="/logo.png" alt="vaikeuvou" width={1230} height={315} className="h-[43px] w-auto mx-auto" />
               </a>
               <h1 className="text-2xl font-extrabold text-gray-900">Entrar</h1>
-              <p className="text-gray-400 text-sm mt-1">Entre com sua conta Google ou pelo WhatsApp</p>
+              <p className="text-gray-400 text-sm mt-1">Entre com sua conta Google, Facebook ou pelo WhatsApp</p>
             </div>
 
             <a
@@ -59,12 +59,17 @@ function LoginForm() {
               Entrar com o Google
             </a>
 
-            {/* Facebook e TikTok existem em /api/auth/{facebook,...} mas
-                ficam fora do botão por enquanto — Facebook travado num bug
-                de verificação de domínio do Meta Business Manager que não
-                persiste mesmo com o domínio já verificado (2026-12-06);
-                TikTok pausado esperando revisão de app (exige vídeo de demo
-                que só dá pra gravar com o fluxo já funcionando). */}
+            <a
+              href={`/api/auth/facebook${next ? `?next=${encodeURIComponent(next)}` : ''}`}
+              className="w-full py-3.5 rounded-xl border border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold text-base transition-colors flex items-center justify-center gap-3"
+            >
+              <FacebookIcon className="w-5 h-5" />
+              Entrar com o Facebook
+            </a>
+
+            {/* TikTok existe em /api/auth/tiktok mas fica fora do botão por
+                enquanto — pausado esperando revisão de app (exige vídeo de
+                demo que só dá pra gravar com o fluxo já funcionando). */}
 
             <div className="flex items-center gap-3">
               <div className="flex-1 h-px bg-gray-200" />
@@ -139,6 +144,14 @@ function GoogleIcon({ className }: { className?: string }) {
       <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.8 18.9 13 24 13c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.1 29.6 4 24 4 16.3 4 9.6 8.3 6.3 14.7z" />
       <path fill="#4CAF50" d="M24 44c5.5 0 10.4-1.9 14.3-5.1l-6.6-5.6C29.6 35 26.9 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.6 5.1C9.6 39.6 16.3 44 24 44z" />
       <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.2 4.2-4 5.6l6.6 5.6C39.9 37 44 31 44 24c0-1.3-.1-2.7-.4-3.5z" />
+    </svg>
+  )
+}
+
+function FacebookIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className}>
+      <path fill="#1877F2" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
     </svg>
   )
 }
