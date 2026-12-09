@@ -9,6 +9,7 @@ import HeaderImageCropUpload from '@/components/HeaderImageCropUpload'
 import LocalVideo from '@/components/LocalVideo'
 import { renderMiniMarkup } from '@/lib/miniMarkup'
 import { parseVideoLocal } from '@/lib/video'
+import { urlLocal } from '@/lib/cidade'
 
 // Mesmo padrão de assistente do /criar (CriarClient): passos numerados,
 // validação por passo, revisão com preview no fim. Promoção/voucher NÃO entra
@@ -38,10 +39,6 @@ type Form = {
   contato: string
   link: string
   video_url: string
-}
-
-function hostCidade(cidade: string) {
-  return cidade.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, '-')
 }
 
 export default function ConviteClient({ token, usado, nomeSugerido, cidadeSugerida, tipo, userName, userAvatar, podeCriarPost, podeConvidarLocal }: Props) {
@@ -158,7 +155,7 @@ export default function ConviteClient({ token, usado, nomeSugerido, cidadeSugeri
   }
 
   if (criado) {
-    const urlLocal = `https://${hostCidade(criado.cidade)}.vaikeuvou.app/${criado.slug}`
+    const linkLocal = urlLocal(criado.cidade, criado.slug)
     return (
       <Shell>
         {header(titulo)}
@@ -169,7 +166,7 @@ export default function ConviteClient({ token, usado, nomeSugerido, cidadeSugeri
             {form.nome} já está no ar. Agora você pode criar eventos vinculados a {ehAtracao ? 'ela' : 'ele'}{ehAtracao ? ' — tipo um passeio ou pacote' : ''}.
           </p>
           <a
-            href={urlLocal}
+            href={linkLocal}
             className="inline-block px-8 py-4 rounded-xl bg-brand hover:bg-brand-dark text-white font-bold text-base uppercase tracking-wide transition-colors"
           >
             Ver {ehAtracao ? 'a Atração' : 'o Local'}

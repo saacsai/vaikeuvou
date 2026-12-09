@@ -93,9 +93,14 @@ export default async function LocalPage({ params }: Props) {
             <div className="flex items-center justify-between mb-2">
               <p className="text-[11px] font-bold uppercase tracking-wide text-gray-400">Eventos neste local</p>
               {ehDono && (
-                <a href="/criar-evento" className="text-xs font-semibold text-[#FF6600] hover:text-brand-dark">
-                  + Criar evento
-                </a>
+                <span className="flex items-center gap-3">
+                  <a href={`https://live.vaikeuvou.app/painel-local/${local.id}`} className="text-xs font-semibold text-gray-500 hover:text-gray-700">
+                    Painel
+                  </a>
+                  <a href="/criar-evento" className="text-xs font-semibold text-[#FF6600] hover:text-brand-dark">
+                    + Criar evento
+                  </a>
+                </span>
               )}
             </div>
             {!eventos || eventos.length === 0 ? (

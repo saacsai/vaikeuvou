@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import type { Event, Rsvp } from '@/lib/supabase'
+import AccordionSection from '@/components/AccordionSection'
 import DatePicker from '@/components/DatePicker'
 import TimePicker from '@/components/TimePicker'
 import { ProfilePopover, GridIcon } from '@/components/AppHeaderNav'
@@ -30,31 +31,6 @@ function EditIcon({ className }: { className?: string }) {
       <path d="M12 20h9" />
       <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
     </svg>
-  )
-}
-
-// Seções recolhíveis do formulário de edição — diferente do wizard de
-// /criar (passos forçados em sequência), aqui quem já conhece o evento
-// abre direto a seção que quer mexer, sem navegar pelas outras. Decisão
-// da sessão de brainstorming 2026-10-03.
-function AccordionSection({ titulo, aberta, onToggle, children }: {
-  titulo: string
-  aberta: boolean
-  onToggle: () => void
-  children: React.ReactNode
-}) {
-  return (
-    <div className="border border-gray-200 rounded-xl overflow-hidden">
-      <button
-        type="button"
-        onClick={onToggle}
-        className="w-full flex items-center justify-between px-4 py-3 bg-gray-50 hover:bg-gray-100 text-left transition-colors"
-      >
-        <span className="text-sm font-bold text-gray-900">{titulo}</span>
-        <span className={`text-gray-400 text-xs transition-transform ${aberta ? 'rotate-180' : ''}`}>▾</span>
-      </button>
-      {aberta && <div className="p-4 space-y-5">{children}</div>}
-    </div>
   )
 }
 

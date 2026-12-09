@@ -138,3 +138,13 @@ export async function criarSessionCookie(userId: string) {
     },
   }
 }
+
+type LocalDono = { dono_user_id: string; curador_user_id: string | null }
+
+// Quem administra um Local: o dono, o curador responsável por ele (poder de
+// edição em cascata — ver vaikeuvou_pivot_b2b2c_curadoria.md) ou o admin.
+export function canManageLocal(user: (RoleUser & { id?: string }) | null | undefined, local: LocalDono): boolean {
+  if (!user?.id) return false
+  if (isAdminPhone(user.phone) || user.role === 'superadmin') return true
+  return user.id === local.dono_user_id || user.id === local.curador_user_id
+}

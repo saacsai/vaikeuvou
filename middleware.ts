@@ -16,7 +16,7 @@ const CIDADE_HOST_RE = /^([a-z0-9-]+)\.vaikeuvou\.app$/
 const ROTAS_COMPARTILHADAS = [
   'admin', 'checkin', 'como-funciona', 'convidar-local', 'convite', 'criar',
   'dashboard', 'e', 'embed', 'exclusao-de-dados', 'fale', 'historia',
-  'login', 'meus-convites', 'perfil',
+  'login', 'meus-convites', 'meus-locais', 'painel-local', 'perfil',
 ]
 
 export function middleware(request: NextRequest) {

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseAdmin } from '@/lib/supabase'
-import { getSession } from '@/lib/auth'
+import { getSession, canManageLocal } from '@/lib/auth'
 
 // Foto de capa do Local — mesmo fluxo da imagem de cabeçalho do evento
 // (app/api/eventos/imagem-cabecalho): o recorte é feito no navegador e só
@@ -18,13 +18,13 @@ export async function POST(req: NextRequest) {
   const sb = getSupabaseAdmin()
   const { data: local } = await sb
     .from('locals')
-    .select('id, dono_user_id')
+    .select('id, dono_user_id, curador_user_id')
     .eq('id', localId)
     .single()
 
   if (!local) return NextResponse.json({ error: 'Local não encontrado.' }, { status: 404 })
-  if (local.dono_user_id !== session.user_id) {
-    return NextResponse.json({ error: 'Esse Local não é seu.' }, { status: 403 })
+  if (!canManageLocal(session.users, local)) {
+    return NextResponse.json({ error: 'Você não gerencia esse Local.' }, { status: 403 })
   }
 
   const path  = `locals/${local.id}/capa-${Date.now()}.jpg`

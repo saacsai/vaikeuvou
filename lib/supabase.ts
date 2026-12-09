@@ -82,6 +82,8 @@ export type Local = {
   horario: string | null
   link: string | null
   foto_url: string | null
+  /** YouTube/Shorts (toca embutido) ou Instagram (vira link) — ver lib/video.ts */
+  video_url: string | null
   dono_user_id: string
   curador_user_id: string | null
   parent_local_id: string | null
