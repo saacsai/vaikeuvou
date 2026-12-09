@@ -46,8 +46,27 @@ cidade intocada (página continuou em bertioga); vídeo Vimeo 400; nome vazio 40
 refletiu nome/horário/botão do Instagram. Lint: 4 erros pré-existentes no DashboardClient/convidados
 (Date.now em render, aspas) — não introduzidos agora.
 
-**Próximo: passo 3 — promoção** (tabela nova `promocoes_local`, uma ativa por vez, regra/grupo/
-consumação/vigência/dias da semana, no lugar do placeholder do painel).
+**Passo 3 entregue (commit `903792a`, migração `supabase_migration_promocoes_local.sql` rodada
+pelo Luciano em 2026-12-09)**: tabela `promocoes_local` (desconto %, regra opcional, tamanho do grupo
+2–50 contando quem convida, consumação mínima POR PESSOA opcional, dias da semana int[] 0=dom,
+vigência inicio/fim, ativa). Índice único parcial garante UMA ativa por Local; encerradas ficam como
+histórico (vouchers do passo 4 vão apontar pra elas). RLS: anon lê só a ativa de Local ativo.
+`/api/locais/[id]/promocao`: POST cria (encerra a anterior), PATCH corrige a ativa, DELETE encerra.
+`lib/promocao.ts`: validação compartilhada cliente/API, `hojeSP()` (fuso SP), `fmtDiasSemana`
+("Sex a Dom"). Painel: seção `PromocaoLocal.tsx` com form (atalhos 7/15/30/60 dias), prévia
+"como vai aparecer" com selo Valendo/Agendada/Vencida, Editar/Trocar por outra/Encerrar (confirmação
+inline) e "Promoções anteriores". Promoção AINDA NÃO aparece na página pública — entra junto com o
+botão de convidar grupo no passo 4.
+
+Testado em produção (dono + estranho descartáveis, apagados): 24/24 — 401 sem login, 403 estranho
+(criar/editar/encerrar), validações 400 (desconto 0, grupo 1, sem dias, vigência vencida), criar,
+editar, trocar (só 1 ativa, anterior com encerrada_em), anon lê só a ativa, painel renderiza promo +
+histórico, encerrar → anon não vê nada e painel volta a "+ Criar promoção".
+
+**Próximo: passo 4 — convite em grupo + QR + validação** (A escolhe o dia dentro da vigência e dos
+dias válidos; tamanho do grupo inclui A e trava; QR só no perfil de A, vale até 23h59 do dia;
+página pública de validação sem login; seções "Locais que convidei"/"Locais que vou" em
+/meus-locais; contador de vouchers por dia no Painel; promoção visível na página pública do Local).
 
 ## Sessão 2026-12-08 (parte 4) — TikTok Login Kit enviado pra review da TikTok
 
