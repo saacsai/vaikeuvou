@@ -27,6 +27,28 @@ storage): cidade forçada "Santos" gravou "bertioga" ✓, upload de foto ✓, up
 página pública com negrito, miniatura do Shorts e foto ✓, convite reaberto mostra "já foi usado" ✓.
 **Não testado visualmente**: navegação entre passos do assistente no navegador (só API e HTML).
 
+**Passo 2 entregue (commit `73ef0f0`)**: `/meus-locais` (padrão /meus-convites — cards com foto,
+Painel + Ver local; seções "Meus locais" (dono) e "Locais que você cuida" (curador; admin vê todos))
+e `/painel-local/[id]` (padrão /dashboard do evento — protegido por SESSÃO, não por link secreto:
+dono, curador do Local ou admin via `canManageLocal` em `lib/auth.ts`). Painel: contadores
+(eventos; vouchers como "em breve"), link do Local com copiar, Editar em acordeão (Básico / Onde e
+quando / Foto e vídeo — foto sobe na hora), "+ Criar evento" (só dono, vai pro
+`<cidade>.vaikeuvou.app/criar-evento?local=`), placeholder da Promoção, lista de eventos do Local.
+`PATCH /api/locais/[id]` só aceita campos editáveis (cidade/dono/tipo/slug ficam de fora). Menu de
+perfil ganhou "Meus locais"; página pública do Local ganhou link "Painel" pro dono. `AccordionSection`
+extraído do DashboardClient pra `components/`. `lib/cidade.ts` (hostCidade/urlLocal). Rotas
+`meus-locais`/`painel-local` adicionadas em ROTAS_COMPARTILHADAS do middleware.
+
+Testado em produção (dono + estranho descartáveis, apagados): dono vê o Local em /meus-locais e
+abre o painel (200); estranho vê lista vazia e é redirecionado do painel; sem login vai pro
+/login?next=; PATCH de estranho 403; PATCH do dono tentando mudar cidade junto → salva o resto,
+cidade intocada (página continuou em bertioga); vídeo Vimeo 400; nome vazio 400; página pública
+refletiu nome/horário/botão do Instagram. Lint: 4 erros pré-existentes no DashboardClient/convidados
+(Date.now em render, aspas) — não introduzidos agora.
+
+**Próximo: passo 3 — promoção** (tabela nova `promocoes_local`, uma ativa por vez, regra/grupo/
+consumação/vigência/dias da semana, no lugar do placeholder do painel).
+
 ## Sessão 2026-12-08 (parte 4) — TikTok Login Kit enviado pra review da TikTok
 
 Reativado o botão "Entrar com o TikTok" em `app/login/page.tsx` (mesmo padrão do Google/Facebook),
