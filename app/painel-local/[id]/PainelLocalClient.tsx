@@ -10,6 +10,8 @@ import MiniEditor from '@/components/MiniEditor'
 import HeaderImageCropUpload from '@/components/HeaderImageCropUpload'
 import LocalVideo from '@/components/LocalVideo'
 import type { Local } from '@/lib/supabase'
+import type { Promocao } from '@/lib/promocao'
+import PromocaoLocal from './PromocaoLocal'
 import { fmtDate } from '@/lib/slug'
 import { urlLocal, hostCidade } from '@/lib/cidade'
 import { parseVideoLocal } from '@/lib/video'
@@ -19,6 +21,8 @@ type EventoLocal = { id: string; title: string; slug: string; event_date: string
 type Props = {
   local: Local
   eventos: EventoLocal[]
+  promocaoAtiva: Promocao | null
+  promocoesAnteriores: Promocao[]
   ehDono: boolean
   userName: string | null
   userAvatar: string | null
@@ -36,7 +40,7 @@ function formDe(local: Local): Record<keyof Form, string> {
   }
 }
 
-export default function PainelLocalClient({ local, eventos, ehDono, userName, userAvatar, podeCriarPost, podeConvidarLocal }: Props) {
+export default function PainelLocalClient({ local, eventos, promocaoAtiva, promocoesAnteriores, ehDono, userName, userAvatar, podeCriarPost, podeConvidarLocal }: Props) {
   const router = useRouter()
   const [editando, setEditando] = useState(false)
   const [secoesAbertas, setSecoesAbertas] = useState<string[]>(['basico'])
@@ -275,13 +279,7 @@ export default function PainelLocalClient({ local, eventos, ehDono, userName, us
           </div>
         )}
 
-        {/* Promoção — passo 3 da spec (vaikeuvou_voucher_spec.md) */}
-        <div className="mb-12 space-y-3">
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-wide">Promoção (desconto em grupo)</p>
-          <div className="bg-gray-50 border border-gray-100 rounded-xl p-5 text-sm text-gray-500">
-            Em breve: aqui você cadastra o desconto em grupo {atracao ? 'da sua atração' : 'do seu local'} — regra, tamanho do grupo, consumação mínima, vigência e dias da semana.
-          </div>
-        </div>
+        <PromocaoLocal localId={local.id} ativa={promocaoAtiva} historico={promocoesAnteriores} atracao={atracao} />
 
         <div className="space-y-4">
           <p className="text-xs font-bold text-gray-400 uppercase tracking-wide">Eventos {atracao ? 'nesta atração' : 'neste local'}</p>

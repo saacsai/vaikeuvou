@@ -1,6 +1,7 @@
 import { notFound, redirect } from 'next/navigation'
 import { getSession, canAccessPautas, canInviteLocal, canManageLocal } from '@/lib/auth'
 import { getSupabaseAdmin, type Local } from '@/lib/supabase'
+import type { Promocao } from '@/lib/promocao'
 import PainelLocalClient from './PainelLocalClient'
 
 type Props = { params: Promise<{ id: string }> }
@@ -24,10 +25,20 @@ export default async function PainelLocalPage({ params }: Props) {
     .eq('local_id', local.id)
     .order('event_date', { ascending: false })
 
+  const { data: promocoes } = await sb
+    .from('promocoes_local')
+    .select('*')
+    .eq('local_id', local.id)
+    .order('created_at', { ascending: false })
+    .limit(11)
+  const lista = (promocoes ?? []) as Promocao[]
+
   return (
     <PainelLocalClient
       local={local as Local}
       eventos={eventos ?? []}
+      promocaoAtiva={lista.find(p => p.ativa) ?? null}
+      promocoesAnteriores={lista.filter(p => !p.ativa).slice(0, 10)}
       ehDono={session.user_id === local.dono_user_id}
       userName={session.users.name}
       userAvatar={session.users.avatar_url}
