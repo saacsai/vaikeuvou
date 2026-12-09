@@ -2,6 +2,26 @@
 
 Última atualização: 2026-12-08
 
+## Sessão 2026-12-08 (parte 4) — TikTok Login Kit enviado pra review da TikTok
+
+Reativado o botão "Entrar com o TikTok" em `app/login/page.tsx` (mesmo padrão do Google/Facebook),
+deployado em produção. Gravado vídeo de demo real do fluxo (login → volta logado, com o username
+do TikTok populado em `/perfil`, prova visual do scope `user.info.basic`) usando a automação de
+browser (`gif_creator`) + `ffmpeg` (instalado via Homebrew) pra converter o GIF gerado em mp4
+(TikTok só aceita mp4/mov no formulário de review).
+
+**Achado no caminho**: a conta já tinha autorizado o app antes (de um teste em sessão anterior), e
+o OAuth pulava direto a tela de consentimento (redirect silencioso) — contornado removendo e
+readicionando `luciano.maeda` como Target User no Sandbox do TikTok for Developers, o que forçou
+o consentimento de novo na tentativa seguinte.
+
+**Preenchido do zero o painel Production** (só o Sandbox estava configurado até então): ícone
+1024x1024 (gerado a partir do favicon em alta resolução do Drive via `sips`), categoria, descrição,
+URLs de Termos/Privacidade, plataforma Web + `Web/Desktop URL`, produto Login Kit + Redirect URI
+(`scope user.info.basic` vem incluso automaticamente com o Login Kit, não precisa adicionar à
+parte). Texto de 1000 caracteres explicando o uso + vídeo anexados, app enviado pra análise
+(`Submit for review`) — status mudou pra **"In review"**. Resultado esperado em alguns dias.
+
 ## Sessão 2026-12-08 (parte 3) — Passo 5 do pivô: evento só pra dono de Local ativo na cidade
 
 Fechou o pré-requisito técnico pra validar a tese de sustentabilidade do modelo em Bertioga (ver
