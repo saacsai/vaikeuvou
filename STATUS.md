@@ -2,6 +2,31 @@
 
 Última atualização: 2026-12-08
 
+## Sessão 2026-12-08 (parte 5) — spec do voucher fechada + cadastro de Local em assistente
+
+**Spec do voucher fechada com Luciano** (detalhe em `[[vaikeuvou_voucher_spec]]` na memória):
+Meus locais + Painel do Local (padrão /meus-convites + /dashboard), uma promoção ativa por vez
+(regra, tamanho do grupo, consumação mínima, vigência, dias da semana), quem convida ESCOLHE O
+DIA, grupo inclui quem convida e trava no tamanho, QR só no perfil de quem convidou quando o grupo
+fecha, válido só no dia escolhido até 23h59 (fixo), página pública de validação sem login e sem
+"marcar como usado", painel do Local mostra vouchers gerados/liberados por dia. Ordem: (1) cadastro
+de Local ✅ → (2) Meus locais + Painel → (3) promoção → (4) convite + QR + validação.
+
+**Passo 1 entregue (commit `e1c0232`)**: `/convite/[token]` virou assistente em 4 passos no
+padrão do `/criar` (Básico → Onde e quando → Foto e vídeo → Revisão), com header do app, MiniEditor
+na descrição, cidade travada pelo convite (servidor ignora cidade do cliente quando
+`cidade_sugerida` existe). Foto: upload com recorte (`HeaderImageCropUpload`), sobe depois de
+criar via nova rota `app/api/locais/foto` (bucket `event-headers`, pasta `locals/<id>/`, checa dono).
+Vídeo: coluna nova `locals.video_url` (migration `supabase_migration_locals_video.sql`, já rodada
+em produção) — `lib/video.ts` + `components/LocalVideo.tsx`: YouTube/Shorts vertical 9:16 com
+miniatura que só carrega o player no clique; Instagram vira botão pra fora. Página pública do Local
+agora renderiza descrição com MiniMarkup e o vídeo.
+
+Testado em produção com usuário/sessão/convite descartáveis (apagados depois, inclusive a foto no
+storage): cidade forçada "Santos" gravou "bertioga" ✓, upload de foto ✓, upload sem sessão 401 ✓,
+página pública com negrito, miniatura do Shorts e foto ✓, convite reaberto mostra "já foi usado" ✓.
+**Não testado visualmente**: navegação entre passos do assistente no navegador (só API e HTML).
+
 ## Sessão 2026-12-08 (parte 4) — TikTok Login Kit enviado pra review da TikTok
 
 Reativado o botão "Entrar com o TikTok" em `app/login/page.tsx` (mesmo padrão do Google/Facebook),
