@@ -1,5 +1,5 @@
 import { redirect, notFound } from 'next/navigation'
-import { getSession } from '@/lib/auth'
+import { getSession, canAccessPautas, canInviteLocal } from '@/lib/auth'
 import { getSupabaseAdmin } from '@/lib/supabase'
 import ConviteClient from './ConviteClient'
 
@@ -26,6 +26,10 @@ export default async function ConvitePage({ params }: Props) {
       nomeSugerido={convite.nome_sugerido}
       cidadeSugerida={convite.cidade_sugerida}
       tipo={convite.tipo as 'comercial' | 'atracao'}
+      userName={session.users.name}
+      userAvatar={session.users.avatar_url}
+      podeCriarPost={canAccessPautas(session.users)}
+      podeConvidarLocal={canInviteLocal(session.users)}
     />
   )
 }

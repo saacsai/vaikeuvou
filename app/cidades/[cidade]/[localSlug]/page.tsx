@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation'
 import { getSupabase, getSupabaseAdmin } from '@/lib/supabase'
 import { fmtDate } from '@/lib/slug'
 import { getSession } from '@/lib/auth'
+import { renderMiniMarkup } from '@/lib/miniMarkup'
+import LocalVideo from '@/components/LocalVideo'
 
 type Props = { params: Promise<{ cidade: string; localSlug: string }> }
 
@@ -72,12 +74,18 @@ export default async function LocalPage({ params }: Props) {
           {local.descricao && (
             <div className="mb-8">
               <p className="text-[11px] font-bold uppercase tracking-wide text-gray-400 mb-2">Sobre o local</p>
-              <p className="text-gray-700 leading-relaxed">{local.descricao}</p>
+              <p className="text-gray-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: renderMiniMarkup(local.descricao) }} />
               {dono?.name && (
                 <p className="text-xs text-gray-400 mt-3">
                   {dono.name}, dono{curador?.name ? ` · cadastrado por ${curador.name}, curador de ${cidade}` : ''}
                 </p>
               )}
+            </div>
+          )}
+
+          {local.video_url && (
+            <div className="mb-8">
+              <LocalVideo url={local.video_url} />
             </div>
           )}
 

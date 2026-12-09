@@ -10,23 +10,28 @@ export async function POST(req: NextRequest) {
   const session = await getSession()
   if (!session) return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 })
 
-  const { token, nome, cidade, categoria, descricao, endereco, contato, horario, link, foto_url } = await req.json()
+  const { token, nome, cidade, categoria, descricao, endereco, contato, horario, link, foto_url, video_url } = await req.json()
 
   if (!token) return NextResponse.json({ error: 'Convite inválido.' }, { status: 400 })
-  if (!nome?.trim() || !cidade?.trim()) {
-    return NextResponse.json({ error: 'Nome e cidade são obrigatórios.' }, { status: 400 })
+  if (!nome?.trim()) {
+    return NextResponse.json({ error: 'Nome é obrigatório.' }, { status: 400 })
   }
 
   const sb = getSupabaseAdmin()
 
   const { data: convite } = await sb
     .from('convites_local')
-    .select('id, criado_por_user_id, usado_em, tipo')
+    .select('id, criado_por_user_id, usado_em, tipo, cidade_sugerida')
     .eq('token', token)
     .maybeSingle()
 
   if (!convite) return NextResponse.json({ error: 'Convite não encontrado.' }, { status: 404 })
   if (convite.usado_em) return NextResponse.json({ error: 'Esse convite já foi usado.' }, { status: 409 })
+
+  // Cidade travada pelo convite quando quem convidou já definiu — o dono não
+  // pode mudar o Local de subdomínio por conta própria.
+  const cidadeFinal = (convite.cidade_sugerida ?? cidade ?? '').trim()
+  if (!cidadeFinal) return NextResponse.json({ error: 'Cidade é obrigatória.' }, { status: 400 })
 
   let slug = generateSlug(nome)
   let tentativas = 0
@@ -42,7 +47,7 @@ export async function POST(req: NextRequest) {
     .insert({
       slug,
       nome: nome.trim(),
-      cidade: cidade.trim(),
+      cidade: cidadeFinal,
       categoria: categoria || null,
       descricao: descricao || null,
       endereco: endereco || null,
@@ -50,6 +55,7 @@ export async function POST(req: NextRequest) {
       horario: horario || null,
       link: link || null,
       foto_url: foto_url || null,
+      video_url: video_url || null,
       dono_user_id: session.user_id,
       // Responsável direto = quem mandou o convite (vendedor ou curador).
       curador_user_id: convite.criado_por_user_id,
@@ -79,5 +85,5 @@ export async function POST(req: NextRequest) {
     .eq('id', session.user_id)
     .eq('role', 'comum')
 
-  return NextResponse.json({ ok: true, slug: data.slug })
+  return NextResponse.json({ ok: true, id: data.id, slug: data.slug, cidade: cidadeFinal })
 }
