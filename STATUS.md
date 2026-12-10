@@ -63,10 +63,34 @@ Testado em produção (dono + estranho descartáveis, apagados): 24/24 — 401 s
 editar, trocar (só 1 ativa, anterior com encerrada_em), anon lê só a ativa, painel renderiza promo +
 histórico, encerrar → anon não vê nada e painel volta a "+ Criar promoção".
 
-**Próximo: passo 4 — convite em grupo + QR + validação** (A escolhe o dia dentro da vigência e dos
-dias válidos; tamanho do grupo inclui A e trava; QR só no perfil de A, vale até 23h59 do dia;
-página pública de validação sem login; seções "Locais que convidei"/"Locais que vou" em
-/meus-locais; contador de vouchers por dia no Painel; promoção visível na página pública do Local).
+**Passo 4 entregue (commit `ff209be`, migração `supabase_migration_grupos_voucher.sql` rodada pelo
+Luciano em 2026-12-10)** — spec do voucher COMPLETA. Decisões fechadas antes de construir: amigo
+sai e anfitrião cancela só ANTES de fechar; grupo fica preso à promoção em que nasceu (troca/
+encerramento não afeta); 1 grupo por anfitrião/Local/dia; validação mostra só o primeiro nome.
+
+- Tabelas `grupos_voucher` (dia, token_convite, codigo_voucher, status aberto/completo/cancelado) e
+  `grupo_voucher_membros` (anfitrião é membro). RLS sem policy (só service role). Funções
+  `entrar_grupo_voucher`/`sair_grupo_voucher` com `for update` — trava no tamanho mesmo com
+  confirmações simultâneas; quem completa gera o código. Execute revogado de anon/authenticated.
+- **Tudo logado mora em live.vaikeuvou.app** (cookie de sessão é host-only, não vale em
+  bertioga.vaikeuvou.app). Página do Local na cidade só mostra o card e linka pro live.
+- Rotas: `/grupo/novo?local=` (anfitrião escolhe o dia — só dias válidos, até 21), `/grupo/[id]`
+  (progresso, membros, WhatsApp/copiar, QR só pro anfitrião quando completo, cancelar/sair),
+  `/g/[token]` (convite público com og:image, "Eu vou" → login?next=), `/v/[codigo]` (validação
+  pública: VÁLIDO HOJE / AINDA NÃO VALE / EXPIRADO / INVÁLIDO, sem marcar uso). APIs
+  `POST /api/grupos` e `POST /api/grupos/[id]` (acao entrar/sair/cancelar). `g`, `grupo`, `v` em
+  ROTAS_COMPARTILHADAS. Dependência nova: `qrcode` (SVG gerado no servidor).
+- /meus-locais: "Locais que convidei" e "Locais que vou" (de 30 dias atrás em diante, sem
+  cancelados). Painel do Local: contador Vouchers = grupos fechados + "Grupos nos próximos dias"
+  (fechados/montando). `components/CabecalhoApp.tsx` e `lib/grupo.ts`/`lib/grupoDados.ts` novos.
+
+Testado em produção (dono + 5 amigos descartáveis, grupo de 3, tudo apagado): 41/41 — inclusive
+corrida de 3 pessoas pela última vaga (só 1 entra, 2 recebem "já fechou"), QR só pra anfitriã,
+validação hoje/amanhã/ontem/inexistente, cancelar e recriar no mesmo dia, anon sem acesso às
+tabelas e à função. NÃO visto no navegador ainda (só HTML) — Luciano conferir visual no celular.
+
+**Fora do escopo / ideias pra depois**: avisar por WhatsApp quando o grupo fecha (hoje o anfitrião
+precisa abrir o painel pra ver o QR); lembrete pros amigos que ainda não confirmaram.
 
 ## Sessão 2026-12-08 (parte 4) — TikTok Login Kit enviado pra review da TikTok
 
