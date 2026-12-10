@@ -15,6 +15,7 @@ import PromocaoLocal from './PromocaoLocal'
 import { fmtDate } from '@/lib/slug'
 import { urlLocal, hostCidade } from '@/lib/cidade'
 import { parseVideoLocal } from '@/lib/video'
+import { fmtDiaRelativo } from '@/lib/grupo'
 
 type EventoLocal = { id: string; title: string; slug: string; event_date: string; edit_token: string | null; location: string | null }
 
@@ -23,6 +24,7 @@ type Props = {
   eventos: EventoLocal[]
   promocaoAtiva: Promocao | null
   promocoesAnteriores: Promocao[]
+  vouchers: { total: number; proximos: { dia: string; fechados: number; abertos: number }[] }
   ehDono: boolean
   userName: string | null
   userAvatar: string | null
@@ -40,7 +42,7 @@ function formDe(local: Local): Record<keyof Form, string> {
   }
 }
 
-export default function PainelLocalClient({ local, eventos, promocaoAtiva, promocoesAnteriores, ehDono, userName, userAvatar, podeCriarPost, podeConvidarLocal }: Props) {
+export default function PainelLocalClient({ local, eventos, promocaoAtiva, promocoesAnteriores, vouchers, ehDono, userName, userAvatar, podeCriarPost, podeConvidarLocal }: Props) {
   const router = useRouter()
   const [editando, setEditando] = useState(false)
   const [secoesAbertas, setSecoesAbertas] = useState<string[]>(['basico'])
@@ -140,9 +142,9 @@ export default function PainelLocalClient({ local, eventos, promocaoAtiva, promo
               <p className="text-gray-500 text-xs mt-1">Eventos</p>
             </div>
             <div className="bg-white border border-gray-100 rounded-xl p-4 text-center shadow-sm flex flex-col justify-center">
-              <p className="text-2xl font-extrabold text-gray-300">—</p>
+              <p className="text-2xl font-extrabold text-brand">{vouchers.total}</p>
               <p className="text-gray-500 text-xs mt-1">Vouchers</p>
-              <p className="text-[10px] text-gray-400 mt-1">Desconto em grupo chega em breve</p>
+              <p className="text-[10px] text-gray-400 mt-1">grupos que fecharam</p>
             </div>
           </div>
 
@@ -276,6 +278,23 @@ export default function PainelLocalClient({ local, eventos, promocaoAtiva, promo
             >
               {salvando ? 'Salvando…' : 'Salvar'}
             </button>
+          </div>
+        )}
+
+        {vouchers.proximos.length > 0 && (
+          <div className="mb-10 space-y-3">
+            <p className="text-xs font-bold text-gray-400 uppercase tracking-wide">Grupos nos próximos dias</p>
+            <div className="max-w-xl bg-white border border-gray-100 rounded-xl shadow-sm divide-y divide-gray-50">
+              {vouchers.proximos.map(d => (
+                <div key={d.dia} className="flex items-center justify-between px-4 py-3 text-sm">
+                  <span className="font-semibold text-gray-800 capitalize">{fmtDiaRelativo(d.dia)}</span>
+                  <span className="text-gray-500">
+                    <b className="text-brand">{d.fechados}</b> fechado{d.fechados === 1 ? '' : 's'}
+                    {d.abertos > 0 && <> · {d.abertos} montando</>}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         )}
 

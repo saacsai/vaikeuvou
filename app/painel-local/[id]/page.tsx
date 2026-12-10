@@ -1,7 +1,7 @@
 import { notFound, redirect } from 'next/navigation'
 import { getSession, canAccessPautas, canInviteLocal, canManageLocal } from '@/lib/auth'
 import { getSupabaseAdmin, type Local } from '@/lib/supabase'
-import type { Promocao } from '@/lib/promocao'
+import { type Promocao, hojeSP } from '@/lib/promocao'
 import PainelLocalClient from './PainelLocalClient'
 
 type Props = { params: Promise<{ id: string }> }
@@ -33,12 +33,34 @@ export default async function PainelLocalPage({ params }: Props) {
     .limit(11)
   const lista = (promocoes ?? []) as Promocao[]
 
+  // Vouchers = grupos que fecharam (a métrica da tese em Bertioga). Por dia,
+  // de hoje em diante, mostra também os grupos ainda montando.
+  const { data: grupos } = await sb
+    .from('grupos_voucher')
+    .select('dia, status')
+    .eq('local_id', local.id)
+    .neq('status', 'cancelado')
+  const hoje = hojeSP()
+  const porDia = new Map<string, { dia: string; fechados: number; abertos: number }>()
+  for (const g of grupos ?? []) {
+    if (g.dia < hoje) continue
+    const d = porDia.get(g.dia) ?? { dia: g.dia, fechados: 0, abertos: 0 }
+    if (g.status === 'completo') d.fechados++
+    else d.abertos++
+    porDia.set(g.dia, d)
+  }
+  const vouchers = {
+    total: (grupos ?? []).filter(g => g.status === 'completo').length,
+    proximos: [...porDia.values()].sort((a, b) => a.dia.localeCompare(b.dia)),
+  }
+
   return (
     <PainelLocalClient
       local={local as Local}
       eventos={eventos ?? []}
       promocaoAtiva={lista.find(p => p.ativa) ?? null}
       promocoesAnteriores={lista.filter(p => !p.ativa).slice(0, 10)}
+      vouchers={vouchers}
       ehDono={session.user_id === local.dono_user_id}
       userName={session.users.name}
       userAvatar={session.users.avatar_url}

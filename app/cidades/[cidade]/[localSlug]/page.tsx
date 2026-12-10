@@ -5,12 +5,16 @@ import { fmtDate } from '@/lib/slug'
 import { getSession } from '@/lib/auth'
 import { renderMiniMarkup } from '@/lib/miniMarkup'
 import LocalVideo from '@/components/LocalVideo'
+import { type Promocao, fmtDiasSemana, fmtReais } from '@/lib/promocao'
+import { APP_URL, diasDisponiveis } from '@/lib/grupo'
 
 type Props = { params: Promise<{ cidade: string; localSlug: string }> }
 
 // Página real do Local (maquete aprovada em
-// vaikeuvou_pivot_b2b2c_curadoria.md, benchmarking TripAdvisor). Voucher e
-// resenha ainda não existem — essa página não finge que existem.
+// vaikeuvou_pivot_b2b2c_curadoria.md, benchmarking TripAdvisor). Resenha
+// ainda não existe — essa página não finge que existe. O desconto em grupo
+// aparece quando o Local tem promoção com dia disponível; montar o grupo é
+// em live.vaikeuvou.app (o login não vale nos subdomínios de cidade).
 export default async function LocalPage({ params }: Props) {
   const { cidade, localSlug } = await params
   const sb = getSupabase()
@@ -34,6 +38,14 @@ export default async function LocalPage({ params }: Props) {
     .select('id, title, slug, event_date, location')
     .eq('local_id', local.id)
     .order('event_date', { ascending: true })
+
+  const { data: promoAtiva } = await sb
+    .from('promocoes_local')
+    .select('*')
+    .eq('local_id', local.id)
+    .eq('ativa', true)
+    .maybeSingle()
+  const promo = promoAtiva && diasDisponiveis(promoAtiva as Promocao).length ? (promoAtiva as Promocao) : null
 
   const { data: dono } = local.dono_user_id
     ? await sbAdmin.from('users').select('name').eq('id', local.dono_user_id).single()
@@ -71,6 +83,26 @@ export default async function LocalPage({ params }: Props) {
 
       <div className="max-w-5xl mx-auto px-4 pb-16 grid grid-cols-1 md:grid-cols-[1fr_320px] gap-10">
         <div>
+          {promo && (
+            <div className="mb-8 rounded-2xl border-2 border-[#FF6600] p-5">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-[#FF6600]">Desconto em grupo</p>
+              <p className="text-3xl font-extrabold text-gray-900 mt-1">{promo.desconto_pct}% off</p>
+              {promo.regra && <p className="text-sm text-gray-700 mt-1">{promo.regra}</p>}
+              <ul className="text-sm text-gray-600 mt-3 space-y-0.5">
+                <li>👥 Junte {promo.tamanho_grupo} pessoas (contando você)</li>
+                <li>📅 {fmtDiasSemana(promo.dias_semana)}</li>
+                {promo.consumacao_minima != null && <li>💰 Consumação mínima de {fmtReais(promo.consumacao_minima)} por pessoa</li>}
+              </ul>
+              <a
+                href={`${APP_URL}/grupo/novo?local=${local.id}`}
+                className="mt-4 inline-flex items-center justify-center w-full sm:w-auto px-6 py-3 rounded-xl bg-[#FF6600] hover:bg-brand-dark text-white font-bold text-sm uppercase tracking-wide"
+              >
+                Montar meu grupo
+              </a>
+              <p className="text-[11px] text-gray-400 mt-2">Você escolhe o dia, chama os amigos pelo WhatsApp e o desconto libera quando o grupo fecha.</p>
+            </div>
+          )}
+
           {local.descricao && (
             <div className="mb-8">
               <p className="text-[11px] font-bold uppercase tracking-wide text-gray-400 mb-2">Sobre o local</p>

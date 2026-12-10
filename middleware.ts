@@ -15,8 +15,8 @@ const CIDADE_HOST_RE = /^([a-z0-9-]+)\.vaikeuvou\.app$/
 // lista sempre que uma rota de nível raiz nova entrar em app/.
 const ROTAS_COMPARTILHADAS = [
   'admin', 'checkin', 'como-funciona', 'convidar-local', 'convite', 'criar',
-  'dashboard', 'e', 'embed', 'exclusao-de-dados', 'fale', 'historia',
-  'login', 'meus-convites', 'meus-locais', 'painel-local', 'perfil',
+  'dashboard', 'e', 'embed', 'exclusao-de-dados', 'fale', 'g', 'grupo', 'historia',
+  'login', 'meus-convites', 'meus-locais', 'painel-local', 'perfil', 'v',
 ]
 
 export function middleware(request: NextRequest) {
